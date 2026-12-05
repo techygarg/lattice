@@ -24,7 +24,7 @@ All checks pass → state "Passes architecture. [next step]."
 After verifying the checklist above, scan the output for these anti-patterns. Any box you can check → fix before presenting the code.
 
 - [ ] **Business Logic in Controllers**: a controller makes business decisions beyond translation → extract to the domain or a use case.
-- [ ] **Domain Depending on Infrastructure**: the domain imports a database client, HTTP library, or external service → define an interface in the domain, implement it in infrastructure.
+- [ ] **Domain Depending on Infrastructure**: the domain imports a database client, HTTP library, or external service → for persistence, define a Repository interface in the domain and implement it in infrastructure; for read-only lookups, have the application service fetch the data and pass it into the domain as a value.
 - [ ] **God Classes**: a single class changes for every kind of requirement → decompose into focused classes per layer.
 - [ ] **Anemic Architecture**: layers exist as folders but the dependency rule is not enforced → verify imports, add interfaces.
 - [ ] **Leaking Data Formats**: a database schema change breaks an API contract → map between DAO, domain object, and response DTO at each boundary.
