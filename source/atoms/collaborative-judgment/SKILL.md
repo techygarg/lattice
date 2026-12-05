@@ -1,6 +1,6 @@
 ---
 name: collaborative-judgment
-description: "Surface genuine judgment calls as structured options, and stop to ask when facts are missing or conflicting instead of guessing. Use when a decision has multiple valid approaches or when the user asks 'what should we do here?', 'is this a judgment call?', 'should I ask about this?', 'am I guessing here?', or 'what are the tradeoffs?'."
+description: "Surface genuine judgment calls as structured options, and stop to ask when facts are missing or conflicting instead of guessing. Use when a decision has multiple valid approaches, facts are missing or contradictory, or two reasonable design options compete, or when the user asks 'what should we do here?', 'is this a judgment call?', 'should I ask about this?', 'am I guessing here?', or 'what are the tradeoffs?'."
 ---
 # Collaborative Judgment
 

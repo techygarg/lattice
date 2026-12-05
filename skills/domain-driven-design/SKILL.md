@@ -1,6 +1,6 @@
 ---
 name: domain-driven-design
-description: "Apply DDD tactical patterns to domain code and proposed domain models: aggregates, value objects over primitives, entity identity, bounded context boundaries. Use when working in the domain layer or when the user mentions 'domain', 'aggregate', 'value object', 'entity', 'bounded context', or 'DDD'."
+description: "Apply DDD tactical patterns to domain code and proposed domain models: aggregates, value objects over primitives, entity identity, bounded context boundaries. Use when creating or modifying domain models, designing aggregates, working in the domain layer, or when the user mentions 'domain', 'aggregate', 'value object', 'entity', 'bounded context', or 'DDD'."
 ---
 # Domain-Driven Design
 

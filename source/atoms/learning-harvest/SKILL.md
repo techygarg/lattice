@@ -1,6 +1,6 @@
 ---
 name: learning-harvest
-description: "Load, harvest and tighten operational learnings: patterns from practice that complement standards. Use at the start or end of a workflow session, or when the user says 'harvest learnings', 'what have we learned', 'capture this pattern', 'tighten learnings', 'compress learnings', or 'operational learnings'."
+description: "Load, harvest and tighten operational learnings: patterns from practice that complement standards. Use when a workflow session ends with insights worth persisting, when a session should benefit from prior patterns, or when the user says 'harvest learnings', 'what have we learned', 'capture this pattern', 'tighten learnings', 'compress learnings', or 'operational learnings'."
 ---
 # Learning Harvest
 

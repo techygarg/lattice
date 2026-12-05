@@ -1,6 +1,6 @@
 ---
 name: clean-code-refiner
-description: "Interview to define a repository's clean code standards (clean-code.md) for the clean-code atom. Use when the user says 'setup clean code', 'define coding standards', 'code quality principles', 'coding guidelines', or 'help me define my code standards'."
+description: "Interview to define a repository's clean code standards (clean-code.md) for the clean-code atom. Use when setting up coding standards, defining code quality rules, or when the user says 'setup clean code', 'define coding standards', 'code quality principles', 'coding guidelines', or 'help me define my code standards'."
 ---
 
 # Clean Code Refiner

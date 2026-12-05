@@ -1,6 +1,6 @@
 ---
 name: knowledge-priming
-description: "Load the project knowledge base (tech stack, architecture, directory layout, trusted sources, conventions) so every skill works from the real project. Use when a knowledge base exists or the user asks about the stack, e.g. 'tell me about this project', 'what are we using?', 'what's our stack?', or 'what framework is this?'."
+description: "Load the project knowledge base (tech stack, architecture, directory layout, trusted sources, conventions) so every skill works from the real project. Use when a knowledge base exists or the user asks about the project's tech stack, architecture, conventions, framework or directory layout, e.g. 'tell me about this project', 'what are we using?', 'what's our stack?', or 'what framework is this?'."
 ---
 
 # Knowledge Priming

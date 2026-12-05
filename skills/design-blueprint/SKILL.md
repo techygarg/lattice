@@ -1,6 +1,6 @@
 ---
 name: design-blueprint
-description: "Run a design workflow through Capabilities, Components, Interactions and Contracts to an approved blueprint in a context doc; new or resumed. Implementation is left to code-forge. Use when the user says 'design a feature', 'blueprint', 'start designing', 'plan the architecture', or 'let's design before coding'."
+description: "Run a design workflow through Capabilities, Components, Interactions and Contracts to an approved blueprint in a context doc; new or resumed. Implementation is left to code-forge. Use when starting a design, planning architecture, or when the user says 'design a feature', 'blueprint', 'start designing', 'plan the architecture', or 'let's design before coding'."
 ---
 
 # Design Blueprint

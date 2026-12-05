@@ -1,6 +1,6 @@
 ---
 name: requirement-forge-refiner
-description: "Interview to define requirement standards (requirement-standards.md): feature definitions, AC format, priority notation, status workflow. Use when the user says 'set up requirement standards', 'define feature standards', 'configure requirement forge', 'define how features should be structured', or 'requirement forge refiner'."
+description: "Interview to define requirement standards (requirement-standards.md): feature definitions, AC format, priority notation, status workflow. Use when setting up a new project, defining product standards, or when the user says 'set up requirement standards', 'define feature standards', 'configure requirement forge', 'define how features should be structured', or 'requirement forge refiner'."
 ---
 
 # Requirement Forge Refiner

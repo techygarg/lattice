@@ -1,6 +1,6 @@
 ---
 name: language-idioms-refiner
-description: "Interview to define the project language's idioms (language-idioms.md) that atoms use to adapt their pseudocode defaults. Use when the user says 'setup language', 'define language idioms', 'configure language', 'language patterns', or 'adapt for Go/Rust/Python'."
+description: "Interview to define the project language's idioms (language-idioms.md) that atoms use to adapt their pseudocode defaults. Use when setting up a new project, switching languages, or when the user says 'setup language', 'define language idioms', 'configure language', 'language patterns', or 'adapt for Go/Rust/Python'."
 ---
 
 # Language Idioms Refiner

@@ -1,6 +1,6 @@
 ---
 name: requirement-quality
-description: "Enforce feature-spec quality when writing or validating requirements: completeness, scenario structure, verifiable ACs, feature independence. Use when the user mentions 'validate this spec', 'check this feature', 'requirement quality', 'is this spec complete', or 'requirement-quality'."
+description: "Enforce feature-spec quality when writing or validating requirements: completeness, scenario structure, verifiable ACs, feature independence. Use when writing feature specs, validating existing requirements, or when the user mentions 'validate this spec', 'check this feature', 'requirement quality', 'is this spec complete', or 'requirement-quality'."
 ---
 
 # Requirement Quality

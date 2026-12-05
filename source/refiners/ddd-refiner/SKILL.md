@@ -1,6 +1,6 @@
 ---
 name: ddd-refiner
-description: "Interview to define a repository's DDD guardrails (ddd-principles.md) for the domain-driven-design atom. Use when the user says 'setup DDD', 'define domain rules', 'DDD principles', or 'help me define my domain patterns'."
+description: "Interview to define a repository's DDD guardrails (ddd-principles.md) for the domain-driven-design atom. Use when setting up domain design principles, defining aggregate rules, or when the user says 'setup DDD', 'define domain rules', 'DDD principles', or 'help me define my domain patterns'."
 ---
 
 # DDD Refiner

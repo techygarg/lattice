@@ -1,6 +1,6 @@
 ---
 name: architecture-refiner
-description: "Interview to define a repository's architecture standards (clean, hexagonal / ports & adapters, modular monolith, or custom) for the architecture atom. Use when the user says 'setup architecture', 'define layers', 'architecture principles', 'help me define my architecture', 'hexagonal architecture', 'modular monolith', 'ports and adapters', or 'define my architecture style'."
+description: "Interview to define a repository's architecture standards (clean, hexagonal / ports & adapters, modular monolith, or custom) for the architecture atom. Use when setting up a new project, defining architecture standards, or when the user says 'setup architecture', 'define layers', 'architecture principles', 'help me define my architecture', 'hexagonal architecture', 'modular monolith', 'ports and adapters', or 'define my architecture style'."
 ---
 
 # Architecture Refiner

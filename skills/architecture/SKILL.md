@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: "Enforce architecture rules (layers, dependency direction, structural constraints) when generating or reviewing code, and validate proposed designs. Defaults to clean architecture; any style via architecture-refiner. Use when creating files, reviewing structure, or when the user mentions 'architecture', 'layers', 'structure', 'dependency rules', 'hexagonal architecture', 'ports and adapters', 'modular monolith', or 'onion architecture'."
+description: "Enforce architecture rules (layers, dependency direction, structural constraints) when generating or reviewing code, and validate proposed designs. Defaults to clean architecture; any style via architecture-refiner. Use when generating code, creating files, reviewing architecture or generated code for structural compliance, or when the user mentions 'architecture', 'layers', 'structure', 'dependency rules', 'hexagonal architecture', 'ports and adapters', 'modular monolith', or 'onion architecture'."
 ---
 
 # Architecture

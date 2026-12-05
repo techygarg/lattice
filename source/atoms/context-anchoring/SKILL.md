@@ -1,6 +1,6 @@
 ---
 name: context-anchoring
-description: "Keep a per-feature living doc of decisions, constraints and reasoning across sessions (design, implementation, bugfix, refactor): create, load, enrich. Use when starting or resuming feature work, or when the user mentions 'load context', 'update context', 'context doc', 'decisions', 'continue where we left off', 'what did we decide', or 'capture this decision'."
+description: "Keep a per-feature living doc of decisions, constraints and reasoning across sessions (design, implementation, bugfix, refactor): create, load, enrich. Use when starting or resuming feature work, making technical decisions, resolving questions, or when context must persist across sessions, or when the user mentions 'load context', 'update context', 'context doc', 'decisions', 'continue where we left off', 'what did we decide', or 'capture this decision'."
 ---
 # Context Anchoring
 
