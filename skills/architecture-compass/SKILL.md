@@ -136,6 +136,8 @@ If the map has not converged after 3 correction rounds, use `framework:collabora
 
 **STOP:** Do not advance to Step 5 until the user explicitly confirms the current architecture map.
 
+**Persist on confirmation**: write `.lattice/insights/architecture.md` in the Step 7 structure (create `.lattice/insights/` if missing) — every section gathered so far (Repository Identity through Current Architecture), `Scan + Interview` as `complete`, `Current Architecture` as `✅ agreed` with today's date, every later phase as `pending`. An interrupted session then resumes from Step 1 instead of starting over.
+
 Use `framework:collaborative-judgment` for genuine ambiguities in the current-state read.
 
 ---
@@ -182,6 +184,8 @@ Ask: *"Does this direction address the pain you described? Are there constraints
 
 **STOP:** Do not advance to Step 6 until the user explicitly confirms the recommended direction.
 
+**Persist on confirmation**: update the insights document — write `## Recommended Direction` and mark its row `✅ agreed` with today's date.
+
 If the direction has not converged after 3 revision rounds, use `framework:collaborative-judgment` to surface the specific unresolved tensions (e.g., vision vs. constraints, simplicity vs. completeness) and ask the user to make a decision rather than continuing to iterate.
 
 This step is a valid stopping point. If the team only needs current + recommended direction agreed, the session can end here. In that case, **run Step 7 immediately** to persist what was agreed. Sections not yet reached must appear in the Session Status table as `pending` — do not omit them. Gap assessment and first moves can be completed in a follow-up session.
@@ -216,11 +220,13 @@ Ask: *"Do these first moves match your team's capacity and what you want to tack
 
 **STOP:** Do not advance to Step 7 until the user confirms the gap assessment and first moves.
 
+**Persist on confirmation**: update the insights document — write `## Gap Assessment` and `## First Moves` and mark both rows `✅ agreed` with today's date.
+
 ---
 
 ### Step 7: Write the Insights Document
 
-Produce `.lattice/insights/architecture.md`. Create `.lattice/insights/` directory if it does not exist.
+Finalize `.lattice/insights/architecture.md` — Steps 4–6 already wrote each agreed section; fill anything still missing and confirm every reached phase is recorded. Create `.lattice/insights/` directory if it does not exist.
 
 **Required structure:**
 
