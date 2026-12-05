@@ -90,7 +90,7 @@ End the step with an explicit bug contract:
 
 **Persistence check** — now that the bug is reproduced and localized, decide whether to persist the investigation (first match wins):
 
-1. A relevant context doc was loaded in Step 1 → persistence is on; record into that doc.
+1. A relevant context doc was loaded in Step 1 and the user has not asked to leave it unwritten → persistence is on; record into that doc.
 2. Investigation is complex, involves multiple hypotheses, or is likely to span multiple sessions → ask whether the user wants to persist the diagnosis and repair decisions. Yes → propose creating a context doc; confirm the doc name per `framework:context-anchoring`, then use it as the source of truth.
 3. Otherwise (the user declines, or the bug is narrow and local) → non-persistent mode. The repair workflow still applies; decisions remain in-session.
 
