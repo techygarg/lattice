@@ -136,7 +136,7 @@ Re-run `/architecture-refiner` and select hexagonal when prompted. It updates `a
 
 ### My team uses Go (or Rust, or Python). Do I need to do anything special?
 
-Run `/language-idioms-refiner`. It detects your language, proposes idiomatic patterns (error handling, type system, naming, testing, DI), and asks you to confirm or adjust. The output goes to `.lattice/standards/language-idioms.md` and is consumed by multiple atoms — clean-code, test-quality, secure-coding, DDD, and architecture all reference specific sections to adapt their pseudocode defaults to your language. `/lattice-init` auto-suggests this as priority #2 after knowledge-priming.
+Run `/language-idioms-refiner`. It detects your language, proposes idiomatic patterns (error handling, type system, naming, testing, DI), and asks you to confirm or adjust. The output goes to `.lattice/standards/language-idioms.md` and is consumed by multiple atoms — clean-code, test-quality, secure-coding, DDD, and architecture all reference specific sections to adapt their pseudocode defaults to your language. `/lattice-init` auto-suggests this right after knowledge-priming.
 
 ### We use Java/TypeScript. The defaults already seem fine. Do we still need the language-idioms document?
 
