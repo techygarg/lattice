@@ -48,7 +48,9 @@ here.
 
 ## 3. Result
 
-Green path: output the file's contents unchanged.
+Summary path (summary.json exists — pass or fail alike): output the file's
+contents unchanged. A failed run is reported through its own
+`overallStatus`, `failedStages`, and `headline`, never by rewording.
 
 Error path (nothing ran, so there is no summary.json to read): output
 `{"overallStatus": "error", "headline": "<what's missing: config path or
