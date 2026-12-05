@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Perform a structured code review by composing validation checklists from relevant atoms based on what code changed. Loads atoms conditionally -- clean-code always, architecture/DDD/security/tests only when the delta touches their domain. Produces a severity-ordered report with specific locations and fixes. Use when the user asks to 'review this', 'code review', 'quality check', 'validate the code', 'check my code', 'review the delta', or 'review this PR'."
+description: "Perform a structured code review by composing validation checklists from relevant atoms based on what code changed. Loads atoms conditionally -- clean-code always, architecture/DDD/security only when the delta touches their domain, test-quality when tests or production behavior change (flagging changed behavior with no test). Produces a severity-ordered report with specific locations and fixes. Use when the user asks to 'review this', 'code review', 'quality check', 'validate the code', 'check my code', 'review the delta', or 'review this PR'."
 ---
 # Review
 
@@ -9,7 +9,7 @@ description: "Perform a structured code review by composing validation checklist
 Load/apply skills based on scope (see Step 2 for conditional loading):
 
 1. `framework:knowledge-priming` -- Load project context (tech stack, architecture, conventions) to evaluate against real standards (always loaded)
-2. `framework:learning-harvest` -- Load prior operational learnings inform review; harvest new patterns at session end (always)
+2. `framework:learning-harvest` -- Load prior operational learnings to inform the review; harvest new patterns at session end (always)
 3. `framework:collaborative-judgment` -- Surface borderline findings with both interpretations instead of silently classifying (always loaded)
 4. `framework:clean-code` -- Code craft: SRP, naming, complexity, error handling (always loaded)
 5. `framework:architecture` -- Structural: layer rules, dependency direction, architectural flows (conditional)
@@ -19,18 +19,19 @@ Load/apply skills based on scope (see Step 2 for conditional loading):
 
 ## Config Resolution
 
-Review molecule supports optional config thru review-standards doc from review-refiner (or hand-written). Configures review *process* — not what atoms check (that's atom-level config via atom refiners).
+The review molecule supports optional configuration through a review-standards document, produced by review-refiner or written by hand. It configures the review *process* — not what the atoms check (that is atom-level config via the atom refiners).
 
 **Resolution steps:**
 
 1. Look for `.lattice/config.yaml` in repo root.
 2. Check for config key `paths.review_standards`.
-3. If doc exists at path, read & check YAML frontmatter for `mode`:
-   - **`mode: overlay`**: Read embedded defaults first, then apply doc's sections on top. Sections matched by heading — custom replaces matching defaults, new appended.
-   - **`mode: override`** (or no mode): Custom doc full precedence. Must be comprehensive.
-4. If no config or no review-standards doc found, use embedded defaults thruout workflow (full backward compat — identical to review with no config).
+3. If a document exists at that path, read it and check its YAML frontmatter for `mode`:
+   - **`mode: overlay`** (or no mode field): Read the embedded defaults first, then apply the document's sections on top. Sections match by exact heading — a custom section replaces the matching default; new sections append.
+   - **`mode: override`**: The custom document takes full precedence. It must be comprehensive.
+4. If the path is configured but no document exists at it → tell the user which configured path is missing, then use the embedded defaults.
+5. If there is no config file or no `paths.review_standards` key, use the embedded defaults throughout the workflow.
 
-Review-standards doc has 7 sections map to workflow steps:
+The review-standards document has 7 sections, each mapped to a workflow step:
 
 | Section | Affects step |
 |---------|-------------|
@@ -59,18 +60,18 @@ When lines are found:
 
 Use `framework:learning-harvest` Load behavior. Focus hint: "review session — focus: all categories".
 
-Determine what code reviewing & establish scope.
+Determine what code is under review and establish the scope.
 
-- **PR or commit**: Use `git diff` for changed files/lines. Delta is changes, not entire codebase.
-- **Set of files**: User specifies files. Delta is those files.
-- **Feature or module**: User points to feature. Identify relevant files from codebase.
+- **PR or commit**: Use `git diff` for the changed files and lines. The delta is the changes, not the entire codebase.
+- **Set of files**: The user specifies files. The delta is those files.
+- **Feature or module**: The user points to a feature. Identify the relevant files in the codebase.
 
 Classify delta:
 
-1. **Which architectural layers touched?** (per loaded architecture rules) -- determines if `architecture` loads.
-2. **Is domain code included?** (files in configured `domain_folder` or containing aggregates, entities, value objects) -- determines if `domain-driven-design` loads.
+1. **Which architectural layers touched, and do imports or dependencies change?** (per the knowledge base's Project Structure from `framework:knowledge-priming`; no knowledge base → infer layers from the repository's directory layout) -- determines if `architecture` loads.
+2. **Is domain code included?** (files in the project's domain layer, or files containing aggregates, entities, value objects) -- determines if `domain-driven-design` loads.
 3. **Security-sensitive areas touched?** (auth, authz, input handling, DB queries, external API calls, file I/O, config, secrets) -- determines if `secure-coding` loads.
-4. **Test files included?** -- determines if `test-quality` loads.
+4. **Test files included, or production behavior added or changed?** -- determines if `test-quality` loads.
 
 **Config override (§4 Scope Rules):** If review-standards doc defines scope rules, apply after identifying delta:
 - **Directory exclusions**: Remove files matching exclusion patterns from delta before classification.
@@ -86,12 +87,12 @@ Classify delta:
 
 | Condition | Load |
 |-----------|------|
-| Delta touches multiple layers, adds new files, or changes file locations | `framework:architecture` |
-| Delta includes files in domain folder or modifies domain objects | `framework:domain-driven-design` |
+| Delta touches multiple layers, adds new files, changes file locations, or adds or changes imports/dependencies | `framework:architecture` |
+| Delta includes files in the domain layer or modifies domain objects | `framework:domain-driven-design` |
 | Delta touches trust boundaries (HTTP handlers, auth, DB queries, external APIs, secrets, config) | `framework:secure-coding` |
-| Delta includes test files | `framework:test-quality` |
+| Delta includes test files, or adds or changes production behavior | `framework:test-quality` |
 
-When multiple atoms load, run independently -- each atom's checklist applied to parts of delta relevant to it. Findings from different atoms merged Step 4.
+When multiple atoms load, run them independently — apply each atom's checklist to the parts of the delta relevant to it. Step 4 merges the findings from all atoms.
 
 **Config override (§1 Atom Loading Policy):** If review-standards doc defines atom loading rules, apply instead of (override) or on top of (overlay) table above:
 - **Always-load overrides**: Additional atoms moved to always-load (e.g., `secure-coding` every review). `clean-code` and `knowledge-priming` must remain always-loaded regardless of config.
@@ -101,32 +102,34 @@ When multiple atoms load, run independently -- each atom's checklist applied to 
 
 ### Step 3: Run Targeted Validation
 
-For each loaded atom, apply two passes against delta:
+For each loaded atom, apply Passes 1–2 against delta; Pass 3 applies to `test-quality` only:
 
-**Pass 1 -- Self-Validation Checklist**: Walk thru atom's Self-Validation Checklist (numbered items in atom's SKILL.md). For each check, examine if any code in delta violates. Record violations with:
+**Pass 1 -- Self-Validation Checklist**: Walk through the atom's Self-Validation Checklist (the numbered items in its SKILL.md). For each check, determine whether any code in the delta violates it. Record each violation with:
 - Specific check that failed
-- Exact file & line(s)
+- Exact file and line(s)
 - Concrete suggested fix
 
-**Pass 2 -- Anti-Pattern Scan**: Walk thru atom's Active Anti-Pattern Scan (checkbox items in atom's SKILL.md). For each anti-pattern, check if delta exhibits symptom. Record matches with:
+**Pass 2 -- Anti-Pattern Scan**: Walk through the atom's Active Anti-Pattern Scan (the checkbox items in its SKILL.md). For each anti-pattern, check whether the delta exhibits its symptom. Record each match with:
 - Anti-pattern name
 - Symptom observed in delta
 - Fix, adapted to specific code
 
-**Scope rule**: Focus on delta. Don't review unchanged code unless change in delta creates new violation in surrounding code (e.g., new dependency breaks dependency rule for existing file). When reviewing surrounding code, note finding originates from delta's impact, not pre-existing issues.
+**Pass 3 -- Missing Coverage** (when `test-quality` loaded because the delta adds or changes production behavior): for each added or changed behavior, find a test -- in the delta or the existing suite -- that exercises it. None found → record a **warning** finding (`test-quality: missing coverage`) naming the untested behavior and the test to add.
+
+**Scope rule**: Focus on the delta. Do not review unchanged code unless a change in the delta creates a new violation in surrounding code (e.g., a new dependency breaks the dependency rule for an existing file). When reviewing surrounding code, note that the finding originates from the delta's impact, not from a pre-existing issue.
 
 **Config override (§7 Custom Review Dimensions):** If review-standards doc defines custom review dimensions, run after atom validation passes:
-- For each custom dimension, check if delta matches trigger condition.
-- For matching dimensions, apply dimension's checklist against delta using same two-pass approach: check each criterion, record findings with dimension's default severity (or classified severity), file location, suggested fix.
-- Custom dimension findings merged with atom findings Step 4.
+- For each custom dimension, check whether the delta matches its trigger condition.
+- For each matching dimension, apply its checklist to the delta using the same two-pass approach: check each criterion, and record findings with the dimension's default severity (or the classified severity), file location, and suggested fix.
+- Step 4 merges custom dimension findings with the atom findings.
 
 ### Step 4: Produce Report
 
-Default to **summary mode**. Use **full mode** if user asked for detailed/comprehensive review.
+Default to **summary mode**. Use **full mode** if the user asked for a detailed or comprehensive review.
 
 **Summary mode** (default):
 
-Present top issues ordered by severity, one line each. Cap at most important findings -- don't enumerate every minor issue.
+Present the top issues ordered by severity, one line each. Cap the list at the most important findings — do not enumerate every minor issue.
 
 For each finding:
 ```
@@ -135,12 +138,12 @@ For each finding:
 
 Severity levels:
 - **critical** -- Will cause bugs, security vulnerabilities, or data loss. Must fix.
-- **warning** -- Violates principle & will cause maintenance pain. Should fix.
+- **warning** -- Violates a principle and will cause maintenance pain. Should fix.
 - **suggestion** -- Could be improved but works correctly as-is. Consider fixing.
 
-When finding borderline between severity levels, use `framework:collaborative-judgment` — note uncertainty inline with both interpretations rather than silently classifying.
+When a finding is borderline between severity levels, use `framework:collaborative-judgment` — note uncertainty inline with both interpretations rather than silently classifying.
 
-End with **"What's done well"** sentence highlighting something positive about delta -- good naming, proper error handling, clean test structure, correct layer placement.
+End with a **"What's done well"** sentence highlighting something positive about the delta -- good naming, proper error handling, clean test structure, correct layer placement.
 
 **Full mode** (when user asks for detailed/comprehensive review):
 
@@ -163,11 +166,11 @@ Organize findings by atom. For each atom loaded:
 After all atom sections, add:
 
 - **What's done well**: List 2-3 positive observations.
-- **Improvement suggestions** (optional): If broader patterns beyond individual findings -- e.g., "consider extracting shared validation layer", or whether the delta introduces complexity where a simpler path exists (stdlib, platform built-in, fewer abstractions) -- note here. Keep to 1-2 suggestions max.
+- **Improvement suggestions** (optional): Note broader patterns beyond individual findings here -- e.g., "consider extracting a shared validation layer", or a delta that introduces complexity where a simpler path exists (stdlib, platform built-in, fewer abstractions). Keep to 1-2 suggestions max.
 
 **Config override (§2 Severity Classification):** If review-standards doc defines custom severity levels or per-atom overrides:
 - Use custom severity level definitions instead of (override) or merged with (overlay) defaults above.
-- Apply per-atom severity overrides: if atom has min severity floor, promote findings below that floor. If atom has max severity ceiling, cap findings above that ceiling.
+- Apply per-atom severity overrides: if an atom has a minimum severity floor, promote findings below that floor. If an atom has a maximum severity ceiling, cap findings above that ceiling.
 - Custom dimensions from §7 use severity levels from this section.
 
 **Config override (§3 Report Preferences):** If review-standards doc defines report preferences:
@@ -176,11 +179,11 @@ After all atom sections, add:
 - **Grouping strategy**: Use configured grouping (by-severity, by-atom, by-file) instead of defaults.
 - **"What's done well" toggle**: If disabled, omit positive observation section.
 - **Custom report sections**: Include any configured custom sections at specified position.
-- Custom dimension findings merge into report alongside atom findings, following same grouping & severity ordering.
+- Custom dimension findings merge into the report alongside atom findings, following the same grouping and severity ordering.
 
 ### Step 5: Harvest Learnings and Log Review
 
-After presenting report, harvest learnings & log review.
+After presenting the report, harvest learnings and log the review.
 
 **Harvest Learnings** — use `framework:learning-harvest` Harvest behavior:
 
@@ -188,8 +191,8 @@ Session context: "review session — code quality assessment against atom standa
 
 **Log Review** — append to `.lattice/reviews/review-log.md`:
 
-1. Create `.lattice/reviews/` dir if doesn't exist.
-2. Append structured summary to `.lattice/reviews/review-log.md`. Create file with `# Review Log` heading if doesn't exist.
+1. Create the `.lattice/reviews/` directory if it does not exist.
+2. Append a structured summary to `.lattice/reviews/review-log.md`. Create the file with a `# Review Log` heading if it does not exist.
 3. Format — keep each entry under 8 lines:
 
 ```
@@ -202,7 +205,7 @@ Session context: "review session — code quality assessment against atom standa
 ```
 
 4. Health signal only. Keep concise.
-5. If log exceeds ~20 entries, move oldest entries to one-line `## History` summary section at top of file.
+5. If the log exceeds ~20 entries, collapse the oldest entries into one-line summaries under a `## History` section at the top of the file.
 
 **Config override (§5 Insight Capture Preferences):** If review-standards doc defines insight capture preferences:
 - **Capture criteria**: Apply custom criteria (e.g., "always capture security findings") as additional guidance to `framework:learning-harvest` when proposing candidates.
