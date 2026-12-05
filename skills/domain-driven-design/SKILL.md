@@ -33,6 +33,8 @@ The skill supports project-custom principles. Resolution:
 7. **DOMAIN SERVICE**: Does stateless logic spanning multiple entities belong in a domain service rather than an application service? Keep I/O and infrastructure calls out of it.
 8. **FACTORY**: Is complex aggregate creation encapsulated behind a factory method (`Order.create(...)`) or a standalone factory class? Are initial creation and reconstitution from persistence handled separately?
 
+**Project-specific checks**: if the loaded doc (from Config Resolution) contains a Validation Checklist section (§9 from the ddd-refiner template), apply those checks as additional project-specific validation after the checklist above.
+
 All checks pass → state "Passes domain-driven-design. [next step]."
 
 ## Active Anti-Pattern Scan
