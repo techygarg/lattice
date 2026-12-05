@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Perform a structured code review by composing validation checklists from relevant atoms based on what code changed. Loads atoms conditionally -- clean-code always, architecture/DDD/security only when the delta touches their domain, test-quality when tests or production behavior change (flagging changed behavior with no test). Produces a severity-ordered report with specific locations and fixes. Use when the user asks to 'review this', 'code review', 'quality check', 'validate the code', 'check my code', 'review the delta', or 'review this PR'."
+description: "Review a code change against the relevant atoms (clean-code always; architecture, DDD, security, tests as the delta requires) and report severity-ordered findings with locations and fixes. Use when the user asks to 'review this', 'code review', 'quality check', 'validate the code', 'check my code', 'review the delta', or 'review this PR'."
 ---
 # Review
 

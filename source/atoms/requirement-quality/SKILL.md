@@ -1,6 +1,6 @@
 ---
 name: requirement-quality
-description: "Apply requirement quality principles when generating or validating feature specifications. Enforces feature completeness, scenario structure, AC verifiability, and feature independence. Use when writing feature specs, validating existing requirements, or when the user mentions 'validate this spec', 'check this feature', 'requirement quality', 'is this spec complete', or 'requirement-quality'. This skill governs the craft of writing individual feature specifications — not technical design (see design-blueprint), not implementation (see code-forge)."
+description: "Enforce feature-spec quality when writing or validating requirements: completeness, scenario structure, verifiable ACs, feature independence. Use when the user mentions 'validate this spec', 'check this feature', 'requirement quality', 'is this spec complete', or 'requirement-quality'."
 ---
 
 # Requirement Quality

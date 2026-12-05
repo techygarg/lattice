@@ -1,6 +1,6 @@
 ---
 name: code-forge
-description: "Generate implementation code from an approved design blueprint or verbal requirements. Composes context anchoring, architecture, clean code, DDD, security, and test quality into an inside-out implementation workflow. Use when moving from design to code, implementing approved contracts, or when the user says 'implement', 'code this', 'build it', 'forge the code', or 'generate the code'."
+description: "Implement code from an approved design blueprint or verbal requirements, inside-out with tests and quality checks. Use when moving from design to code or when the user says 'implement', 'code this', 'build it', 'forge the code', or 'generate the code'."
 ---
 
 # Code Forge

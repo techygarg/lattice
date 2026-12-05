@@ -1,6 +1,6 @@
 ---
 name: secure-coding
-description: "Apply security-conscious thinking when generating or modifying code. Enforces trust boundary awareness, input validation, injection prevention, secrets management, and defense-in-depth authorization. Use when generating code that handles user input, authentication, authorization, database queries, external APIs, or file operations, or when the user mentions 'security review', 'secure this', 'check for vulnerabilities', 'trust boundary', 'input validation', or 'OWASP'. Loaded automatically by the code-generating molecules (code-forge, refactor-safely, bug-fix). This skill governs the security posture of generated code -- not architecture (see architecture) and not code craft (see clean-code)."
+description: "Apply security checks when generating or modifying code that handles user input, auth, authorization, database queries, external APIs, or file operations: trust boundaries, validation, injection, secrets, SSRF, path traversal. Use when the user mentions 'security review', 'secure this', 'check for vulnerabilities', 'trust boundary', 'input validation', or 'OWASP'."
 ---
 
 # Secure Coding

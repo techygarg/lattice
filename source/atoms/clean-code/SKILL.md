@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: "Apply clean code principles when generating or modifying implementation code. Enforces function focus, naming clarity, complexity management, error handling, and self-documenting style. Use when the user mentions 'clean code', 'code quality', 'coding guidelines', or 'implementation quality'. Loaded automatically by the code-generating molecules (code-forge, refactor-safely, bug-fix). This skill governs the craft of writing individual code units -- not architecture (see architecture), not security posture (see secure-coding), not test structure (see test-quality), and not refactoring workflows (see refactor-safely)."
+description: "Apply clean code principles when generating or modifying code: focused functions, intent-revealing names, low complexity, explicit error handling. Use when the user mentions 'clean code', 'code quality', 'coding guidelines', or 'implementation quality'."
 ---
 # Clean Code
 

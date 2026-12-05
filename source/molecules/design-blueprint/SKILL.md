@@ -1,6 +1,6 @@
 ---
 name: design-blueprint
-description: "Run a complete design workflow -- from establishing context through four progressive design levels (Capabilities, Components, Interactions, Contracts) to an approved blueprint. Composes knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, design-first, architecture, and domain-driven-design into one process. Handles both new features (create context doc) and resuming existing work (load context doc). Level 5 (Implementation) is delegated to code-forge. Use when starting a design, planning architecture, or when the user says 'design a feature', 'blueprint', 'start designing', 'plan the architecture', or 'let's design before coding'."
+description: "Run a design workflow through Capabilities, Components, Interactions and Contracts to an approved blueprint in a context doc; new or resumed. Implementation is left to code-forge. Use when the user says 'design a feature', 'blueprint', 'start designing', 'plan the architecture', or 'let's design before coding'."
 ---
 
 # Design Blueprint

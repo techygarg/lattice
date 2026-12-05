@@ -1,6 +1,6 @@
 ---
 name: refactor-safely
-description: "Restructure existing code safely without changing externally observable behavior. Composes context, design, architecture, code quality, and testing guardrails into a characterization-first refactoring workflow. Use when the user says 'refactor this', 'clean this up', 'untangle this module', 'move this to the right layer', 'simplify this code', or 'improve this structure'."
+description: "Restructure code without changing observable behavior: agree the plan, lock behavior with characterization tests, refactor in small green steps. Use when the user says 'refactor this', 'clean this up', 'untangle this module', 'move this to the right layer', 'simplify this code', or 'improve this structure'."
 ---
 # Refactor Safely
 

@@ -1,6 +1,6 @@
 ---
 name: architecture-compass
-description: "Architectural thinking partner for an existing repository — scans the codebase, conducts a structured interview, agrees on current architectural state and recommended direction, and produces a shareable insights document. Scoped to one repository, module, or folder. Does not execute transformation — it orients. Use when the user says 'assess my codebase architecture', 'what direction should my codebase go', 'architecture compass', 'understand my architecture', 'audit architecture drift', 'architectural assessment', or 'help me understand what is wrong with my codebase'."
+description: "Architectural thinking partner for one repository, module or folder: scans the code, interviews the team, agrees current state and direction, and writes a shareable insights doc. Orients; does not transform. Use when the user says 'assess my codebase architecture', 'what direction should my codebase go', 'architecture compass', 'understand my architecture', 'audit architecture drift', 'architectural assessment', or 'help me understand what is wrong with my codebase'."
 ---
 
 # Architecture Compass
