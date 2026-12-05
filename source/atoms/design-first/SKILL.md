@@ -21,7 +21,7 @@ description: "Guide structured design thinking through 5 progressive levels befo
 
 **Purpose**: Identify the building blocks. What major pieces does the system have, and what is each one responsible for?
 
-**Output format**: 3-5 components, each with a single responsibility and a one-line description. Include an ASCII or Mermaid diagram showing how they relate. Note integration points with existing infrastructure.
+**Output format**: The fewest components that deliver the capabilities — at most 5; a single-component task has one. Never add a component to reach a count. Each has a single responsibility and a one-line description. Include an ASCII or Mermaid diagram showing how they relate. Note integration points with existing infrastructure.
 
 **Boundary**: No data flow, no sequence of operations, no interaction detail. Describe each component by what it *is* and what it *owns* — not how it communicates with others. If you find yourself writing "A sends X to B", that belongs at Level 3.
 
