@@ -127,7 +127,7 @@ Guardrails:
 - Do not widen the task into unrelated cleanup.
 - Do not delete or weaken the failing test just to make the suite green.
 - A real fix requires a contract or design change beyond the narrow repair → stop and discuss scope explicitly; if the user agrees the scope is a design change, route to `/design-blueprint`.
-- Do not add guard clauses, null checks, or defensive handling for inputs outside C — the code path for correct inputs must be byte-for-byte identical before and after the fix.
+- Do not add guard clauses, null checks, or defensive handling for inputs outside C. Fix the root cause, even when that changes code shared by inputs outside C — the requirement is that their observable behavior (the **Preserved** contract, guarded by the Phase B baseline) stays identical, not that their code path is untouched. **STOP:** Never route C around a defective shared path (an `if C` branch in front of the unchanged old code) just to avoid touching it — that patches the symptom.
 
 Multiple valid repair strategies exist with meaningful trade-offs → present them using `framework:collaborative-judgment` before proceeding.
 

@@ -207,7 +207,7 @@ When reporting completion, be explicit about both sides:
 
 ### Step 8: Capture Decisions and Remaining Debt
 
-Use `framework:context-anchoring` Enrich to preserve the important parts of the refactor:
+If a context doc is active (persistence accepted in Step 1), use `framework:context-anchoring` Enrich to preserve the important parts of the refactor. In non-persistent mode, skip to the harvest below:
 
 - Refactor scope: what area changed.
 - Preservation boundaries: what was explicitly kept stable.
