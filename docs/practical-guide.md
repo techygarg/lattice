@@ -180,7 +180,7 @@ Yes. Create the file directly under `.lattice/standards/` (e.g., `architecture.m
 
 ### How do I add project-specific rules that don't exist in any atom's defaults?
 
-Add them to `.lattice/standards/knowledge-base.md`. The knowledge-priming atom loads this document into every workflow, so any rule, convention, or constraint you put there is available to all atoms and molecules. You can edit it directly or use `/knowledge-priming-refiner` to build it via a guided interview.
+Add a new section to the standards document of the atom that owns the rule, in `overlay` mode — a section whose heading matches no default is appended after the defaults and enforced alongside them (e.g., a team error-code rule goes in `clean-code.md`, a layer rule in `architecture.md`). Use `.lattice/standards/knowledge-base.md` only for project facts other skills cannot infer from code — stack, structure, project conventions — not for coding, architecture, domain, security, or test rules; those belong to their atoms (see knowledge-priming's scope boundary).
 
 ### I keep repeating the same instruction every time I run a molecule. Where do I put it?
 
