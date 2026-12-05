@@ -39,7 +39,7 @@ It does not:
 - Plan multi-team or organisation-level changes
 - Audit clean code, naming, or test coverage (execution concerns)
 
-What it produces: `.lattice/insights/architecture.md` — a shareable insights document that captures what was found, what was agreed, and what to do first.
+What it produces: `.lattice/insights/architecture.md` — a shareable insights document that captures what was found, what was agreed, and what to do first. Assessing one service, module or folder writes `.lattice/insights/architecture-{scope-slug}.md` instead, so each scope keeps its own document.
 
 ---
 

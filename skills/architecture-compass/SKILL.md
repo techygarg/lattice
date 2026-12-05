@@ -27,22 +27,27 @@ When lines are found:
 
 ### Step 1: Load Existing Context
 
-**Check for an existing insights document first.** If `.lattice/insights/architecture.md` already exists:
+**Settle the scope and its document first.** The user named a service, module, or folder → that scope. Otherwise the working directory is a monorepo or holds multiple independent services → ask which one to assess (Step 2's scope rule applies). Otherwise → the whole repository. The scope's insights document is `.lattice/insights/architecture.md` for the whole repository, or `.lattice/insights/architecture-{scope-slug}.md` for a service, module, or folder (slug = its path in kebab-case, e.g. `services/billing` → `architecture-services-billing.md`). Use this path everywhere this skill says "the insights document".
+
+**Check for the scope's existing insights document.** If it already exists:
 - Read it. Check the Session Status table using these three states:
   - `pending` — row exists, no content written yet
   - `in-progress` — content exists in the section but no agreed date recorded
   - `✅ agreed` — content exists and date is recorded
 - Resume from the earliest `pending` or `in-progress` phase. For `in-progress` phases: present the existing content for re-confirmation rather than regenerating it.
-- **In-progress without content:** If Current Architecture is `in-progress` but the document has no Current Architecture content (the previous session's scan context was lost), re-run Step 2 scan before presenting.
-- **Staleness check:** If the most recent `✅ agreed` date in the Session Status table is older than 30 days, run a lightweight re-scan (Steps 2.1 and 2.6 only — tree + imports). If material structural changes are detected, present them and ask whether Current Architecture needs revision before proceeding.
+- **Every phase `✅ agreed`** → ask which phase to revisit. Set that row to `in-progress` and every later row to `pending` (keep their content for re-confirmation), then resume there.
+- **Resuming at Current Architecture without its content** (`pending`, or `in-progress` with an empty section — the previous session's scan context is lost): re-run the Step 2 scan before presenting Step 4. Interview answers already recorded in the document stand — do not repeat Step 3.
+- **Staleness check** (skip when no phase is agreed yet): If the most recent `✅ agreed` date in the Session Status table is older than 30 days, run a lightweight re-scan (Steps 2.1 and 2.6 only — tree + imports). If material structural changes are detected, present them and ask whether Current Architecture needs revision before proceeding.
 - Do not re-scan if Current Architecture is already `✅ agreed` and the staleness check passes.
 - Tell the user what was found and which phase the session resumes from.
 
-If no existing document: proceed from Step 2.
-
-Check for `.lattice/config.yaml`. Load `knowledge-base.md` and `architecture.md` from `.lattice/standards/` if they exist — these shape both the audit lens and the recommended direction proposal.
+No document for this scope, but `.lattice/insights/architecture.md` exists and its Repository Identity names this scope (written by an older version of this skill) → treat that file as the scope's document and resume it as above.
 
 If no `.lattice/` config exists, offer to run `lattice-init` first. If declined, infer defaults from the scan.
+
+Load the project knowledge base through `framework:knowledge-priming` and the team's architecture standards through `framework:architecture`'s Config Resolution (`paths.knowledge_base`, `paths.architecture`) — these shape both the audit lens and the recommended direction proposal.
+
+No existing document for this scope → proceed from Step 2.
 
 ---
 
@@ -50,7 +55,7 @@ If no `.lattice/` config exists, offer to run `lattice-init` first. If declined,
 
 Do not ask any questions yet. Scan first, form a hypothesis, then ask only what code cannot reveal.
 
-**Confirm scope before scanning.** If the working directory is a monorepo or contains multiple independent services/modules, ask: *"Which service or module should this assessment focus on?"* Do not scan the full monorepo root — assess one bounded scope at a time. If the user requests the full monorepo: explain that a single insights document cannot meaningfully capture many independent architectures. Offer: (1) assess the shared infrastructure/platform layer as one scope, (2) produce a lightweight index of all services with one-line architecture classification, then deep-assess the 2–3 most painful ones. If the user still insists, proceed with a service-by-service scan at reduced depth (Steps 2.1 + 2.6 per service).
+**Confirm scope before scanning** (skip when Step 1 already settled it). If the working directory is a monorepo or contains multiple independent services/modules, ask: *"Which service or module should this assessment focus on?"* Do not scan the full monorepo root — assess one bounded scope at a time. If the user requests the full monorepo: explain that a single insights document cannot meaningfully capture many independent architectures. Offer: (1) assess the shared infrastructure/platform layer as one scope, (2) produce a lightweight index of all services with one-line architecture classification, then deep-assess the 2–3 most painful ones. If the user still insists, proceed with a service-by-service scan at reduced depth (Steps 2.1 + 2.6 per service). Documents: option (1) uses the shared layer's path as its scope slug; option (2) writes the index to `.lattice/insights/architecture-index.md` and gives each deep-assessed service its own scope document; the service-by-service scan writes one scope document per service.
 
 This is signal extraction, not a full read. **Target: 15–25 file reads** (view/open operations). Grep, glob, and directory listings do not count against this budget — they are structural reconnaissance, not deep reads. Stop reading a module once its responsibility, dependencies, and layer fit are clear.
 
@@ -99,7 +104,9 @@ This is signal extraction, not a full read. **Target: 15–25 file reads** (view
 
 Read `references/interview-guide.md`. Apply the four-act arc, question bank per act, answer interpretation table, conversation principles, and red flags from that document.
 
-**If the user explicitly declines the interview** ("just analyze the code", "don't ask me questions"): *"The recommended direction will be based solely on code signals without team context. It may miss delivery constraints, team topology, or unstated goals. Proceed?"* If confirmed, skip to Step 4. Flag the Team Vision section in the insights document as "inferred, not confirmed."
+**If the user explicitly declines the interview** ("just analyze the code", "don't ask me questions"): *"The recommended direction will be based solely on code signals without team context. It may miss delivery constraints, team topology, or unstated goals. Proceed?"* Not confirmed → run the interview. Confirmed → flag the Team Vision section as "inferred, not confirmed," write Why We're Doing This as "not captured — interview declined," run the persist below, then go to Step 4.
+
+**Persist after the interview** (or after the user declines it): write the insights document in the Step 7 structure — Repository Identity, Why We're Doing This, Team Vision & Guardrails, Archaeology Findings, Domain Map — with `Scan + Interview` as `complete` and every later phase `pending`. Create `.lattice/insights/` if missing.
 
 **STOP:** Act 3 answers are architectural inputs, not soft context. The recommended direction in Step 5 must visibly respond to what the team said in Act 3. Consult the answer interpretation table in `references/interview-guide.md` before forming the recommendation.
 
@@ -136,7 +143,7 @@ If the map has not converged after 3 correction rounds, use `framework:collabora
 
 **STOP:** Do not advance to Step 5 until the user explicitly confirms the current architecture map.
 
-**Persist on confirmation**: write `.lattice/insights/architecture.md` in the Step 7 structure (create `.lattice/insights/` if missing) — every section gathered so far (Repository Identity through Current Architecture), `Scan + Interview` as `complete`, `Current Architecture` as `✅ agreed` with today's date, every later phase as `pending`. An interrupted session then resumes from Step 1 instead of starting over.
+**Persist on confirmation**: update the insights document — write `## Current Architecture` and mark its row `✅ agreed` with today's date.
 
 Use `framework:collaborative-judgment` for genuine ambiguities in the current-state read.
 
@@ -177,7 +184,7 @@ graph TD
   style [ActualDomainLayer] fill:#6f9
 ```
 
-- Annotated target folder tree — layers as directories, representative files per layer with one-line role annotations. Apply `framework:knowledge-priming` and `.lattice/standards/language-idioms.md` (if it exists) to ensure layer names and file naming conventions match this codebase's language and framework — not a generic OOP template. Not exhaustive — enough to make the structure unambiguous.
+- Annotated target folder tree — layers as directories, representative files per layer with one-line role annotations. Apply `framework:knowledge-priming` and the language idioms document at `paths.language_idioms` (when set and the document exists) to ensure layer names and file naming conventions match this codebase's language and framework — not a generic OOP template. Not exhaustive — enough to make the structure unambiguous.
 - Bounded context map (when DDD applies)
 
 Ask: *"Does this direction address the pain you described? Are there constraints or preferences that should change this proposal?"*
@@ -218,7 +225,7 @@ For each first move:
 
 Ask: *"Do these first moves match your team's capacity and what you want to tackle first?"*
 
-**STOP:** Do not advance to Step 7 until the user confirms the gap assessment and first moves.
+**STOP:** Do not advance to Step 7 until the user explicitly confirms the gap assessment and first moves.
 
 **Persist on confirmation**: update the insights document — write `## Gap Assessment` and `## First Moves` and mark both rows `✅ agreed` with today's date.
 
@@ -226,12 +233,12 @@ Ask: *"Do these first moves match your team's capacity and what you want to tack
 
 ### Step 7: Write the Insights Document
 
-Finalize `.lattice/insights/architecture.md` — Steps 4–6 already wrote each agreed section; fill anything still missing and confirm every reached phase is recorded. Create `.lattice/insights/` directory if it does not exist.
+Finalize the insights document — Steps 3–6 already wrote each section as it was gathered or agreed; fill anything still missing and confirm every reached phase is recorded.
 
 **Required structure:**
 
 ```markdown
-# Architecture Compass — [Repository Name]
+# Architecture Compass — [Repository Name][ — scope, when not the whole repository]
 
 ## Session Status
 | Phase | Status | Agreed |

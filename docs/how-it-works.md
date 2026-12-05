@@ -362,7 +362,7 @@ The `.lattice/` folder is the living context layer described earlier -- the proj
 | `context/` | Per-feature living documents managed by context-anchoring | Per feature — created when feature starts, enriched during design and implementation |
 | `learnings/` | Operational learnings managed by `learning-harvest` atom — accumulated patterns from design, implementation, review, and repair sessions. Loaded at session start, harvested at session end. | Append-only with self-regulating tightening — atom proposes consolidation when document grows dense |
 | `reviews/` | Review log entries for project health visibility | Rolling window — capped at ~20 entries, older entries summarized |
-| `insights/` | Architectural insights document produced by architecture-compass | One per project — updated as direction evolves |
+| `insights/` | Architectural insights document produced by architecture-compass | One per assessed scope (`architecture.md` for the whole repository, `architecture-{scope-slug}.md` per service, module or folder) — updated as direction evolves |
 
 ### Convention
 
