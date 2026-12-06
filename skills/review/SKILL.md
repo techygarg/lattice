@@ -25,7 +25,7 @@ Apply an optional review-standards document to the review *process* only — whi
 2. Key set and a document exists at that path → read its YAML frontmatter `mode`:
    - **`mode: overlay`** (or no `mode` field): each §1–§7 section present in the document replaces the matching default described in this skill; a section absent from the document keeps its default.
    - **`mode: override`**: the document replaces every default and must cover §1–§6 (§7 is optional — it has no default). A §1–§6 section missing from it → tell the user which section is missing, then use that section's default.
-   - Either mode: sections numbered §8 or higher → apply them as additional review-process rules for the whole review.
+   - Either mode: every section that is not one of §1–§7 (numbered §8 or higher, or unnumbered) → apply it as an additional review-process rule for the whole review. Never drop a section silently.
 3. Key set but no document at that path → tell the user which configured path is missing, then use the defaults.
 4. No config file or no `paths.review_standards` key → use the defaults.
 
@@ -95,7 +95,7 @@ Classify the delta:
 
 Load each atom through its own Config Resolution, so the team's standards doc (overlay or override) and language idioms set the thresholds and rules the review applies. Run the atoms independently — each against the parts of the delta relevant to it. Step 4 merges their findings.
 
-**Config override (§1 Atom Loading Policy)** — a conditional-loading table in §1 replaces the table above; a §1 without one keeps it. Then apply:
+**Config override (§1 Atom Loading Policy)** — a conditional-loading table in §1 replaces the table above; a §1 without one keeps it. A §1 table copied from an older default (its test-quality trigger is only "Delta includes test files", or its DDD row names a configured domain folder) → tell the user it is stale, and use the table above for every row they did not change. Then apply:
 - **Always-load additions**: load the listed atoms on every review (e.g., `secure-coding`). **STOP:** `clean-code` and `knowledge-priming` stay always-loaded regardless of config.
 - **Suppressed atoms**: never load the listed atoms, even when the delta matches their condition.
 - **Custom path-based triggers**: delta includes a file matching a configured pattern → load the associated atom regardless of the table.
@@ -115,7 +115,7 @@ For each loaded atom, run Passes 1 and 2. Pass 3 runs only for `test-quality`; P
 - The symptom observed in the delta
 - A fix adapted to the code
 
-**Pass 3 -- Missing Coverage** (`test-quality` loaded because the delta adds or changes production behavior): for each added or changed behavior, find a test — in the delta or the existing suite — that exercises it. None found → record a **warning** (`test-quality: missing coverage`) naming the untested behavior and the test to add.
+**Pass 3 -- Missing Coverage** (`test-quality` loaded because the delta adds or changes production behavior): for each added or changed behavior, find a test — in the delta or the existing suite — that exercises it. None found → record a finding at the "should fix" level — `warning` by default, or the matching level of a custom §2 — (`test-quality: missing coverage`) naming the untested behavior and the test to add.
 
 **Pass 4 -- Learnings Recurrence** (learnings were loaded in Step 1): for each loaded entry that names a recurring quality issue, check whether the delta repeats it. Repeated → record a finding, classified per Step 4's severity levels, that cites the learning.
 

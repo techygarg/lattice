@@ -34,7 +34,7 @@ Start from the failure, not from a proposed fix.
 - Gather the **observed behavior**, the **expected behavior**, the **reproduction path**, and any evidence: failing test, error message, stack trace, log excerpt, request payload, recent change.
 - Run `framework:learning-harvest` Load behavior. Focus hint: "bug investigation — focus: reliability, quality signals".
 - Run `framework:context-anchoring` Document Discovery to check for an existing context doc covering the affected feature/module:
-  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while diagnosing. An open investigation of this same bug is already logged in it → confirm with the user whether to resume it or start fresh. Resume → continue at the first step whose output the doc does not yet record: no bug contract → Step 2; contract but no regression test → Step 3; regression test but no repair decision → Step 4; repair decision recorded → Step 5.
+  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while diagnosing. An open investigation of this same bug is already logged in it → confirm with the user whether to resume it or start fresh. Resume → continue at the first step whose output the doc does not yet record: no bug contract → Step 2; test bug recorded, or fix applied → Step 6; contract but no regression test → Step 3; regression test but no repair decision → Step 4; repair decision recorded → Step 5.
   - **Not found** → Proceed from the bug report and the current code. Do not block diagnosis on a missing context doc.
 
 End the step by summarizing the bug in one sentence:
@@ -87,7 +87,7 @@ End the step with an explicit bug contract:
 2. Investigation is complex, involves multiple hypotheses, or is likely to span multiple sessions → ask whether the user wants to persist the diagnosis and repair decisions. Yes → propose creating a context doc; confirm the doc name per `framework:context-anchoring`, then use it as the source of truth.
 3. Otherwise (the user declines, or the bug is narrow and local) → non-persistent mode. The repair workflow still applies; decisions remain in-session.
 
-Persistence on → Enrich now with the bug summary, the bug contract (C / P / Preserved), and the stated hypothesis, so an interrupted session can resume. Record the regression test after Step 3 and the repair decision after Step 4 the same way; Step 7 completes the record.
+Persistence on → Enrich now with the bug summary, the bug contract (C / P / Preserved), and the stated hypothesis, so an interrupted session can resume. Record the regression test after Step 3, the repair decision after Step 4, and the applied fix (changed files) after Step 5 the same way — or, on the test-bug path, the test-bug classification; Step 7 completes the record.
 
 ### Step 3: Add Regression Protection First
 
@@ -106,7 +106,7 @@ Persistence on → Enrich now with the bug summary, the bug contract (C / P / Pr
 - **STOP:** If no stable failing automated test can be created or executed, explain why before making any code changes.
 - Record the closest executable reproduction you have.
 - **STOP:** Never present a speculative fix as complete without an automated reproducer unless the user explicitly accepts the limitation.
-- The bug cannot be tested directly because of tight coupling or deep integration → introduce the minimum structural seam needed to make it testable (method extraction, parameter injection, interface boundary). This is not refactoring — it is a prerequisite for regression protection. Run the existing tests that cover the touched code before and after adding the seam; both runs must be green. No covering tests exist, or tests cannot run here → say so, keep the seam a purely mechanical extraction, and report it as unverified. Apply `framework:clean-code` inline and keep the seam minimal.
+- The bug cannot be tested directly because of tight coupling or deep integration → introduce the minimum structural seam needed to make it testable (method extraction, parameter injection, interface boundary). This is not refactoring — it is a prerequisite for regression protection. Run the existing tests that cover the touched code before and after adding the seam; the two runs must give identical results — green stays green, and already-red tests (the bug's reproducer, pre-existing failures) stay red and are named. No covering tests exist, or tests cannot run here → say so, keep the seam a purely mechanical extraction, and report it as unverified. Apply `framework:clean-code` inline and keep the seam minimal.
 
 **Phase B — Preservation Baseline (must stay GREEN)**
 

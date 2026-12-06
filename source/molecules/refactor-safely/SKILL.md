@@ -36,7 +36,7 @@ Start from the current pain, not from a preferred abstraction.
 - Clarify what the user expects to improve: simpler structure, correct layer placement, smaller units, clearer domain behavior, easier testing, or safer extension points.
 - Run `framework:learning-harvest` Load behavior. Focus hint: "refactoring session — focus: structural health, quality signals".
 - Run `framework:context-anchoring` Document Discovery to check for an existing context doc covering the affected feature/module:
-  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while planning the refactor. The doc already contains an approved refactor plan (preservation boundaries + target structure) → confirm it still matches the user's intent (the user wants to revisit it → Step 2), then resume at the first step whose output the doc does not yet record: no characterization record → Step 4; no strategy and pacing → Step 5; slices remaining → Step 6 at the first unrecorded slice; every slice recorded → Step 7. Before resuming at Step 5 or later, run the characterization tests: red, or working-tree changes beyond the last recorded slice → treat those changes as a partial slice and fix or revert it (Step 6's red-test rule) before continuing.
+  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while planning the refactor. The doc already contains an approved refactor plan (preservation boundaries + target structure) → confirm it still matches the user's intent (the user wants to revisit it → Step 2), then resume at the first step whose output the doc does not yet record: no characterization record → Step 4; no strategy and pacing → Step 5; slices remaining → Step 6 at the first unrecorded slice; every slice recorded → Step 7. Before resuming at Step 5 or later, run the characterization tests and list uncommitted changes. Red, or changes the doc does not account for → show them to the user and ask whether to complete them as the in-progress slice or revert them. **STOP:** Never revert on resume without the user's confirmation, and never revert files belonging to recorded slices or the characterization tests.
   - **Not found** → Proceed from the conversation and the current code. Do not block planning on a missing context doc.
 
 End the step by summarizing the intent in one sentence:
@@ -126,6 +126,8 @@ End the step with an explicit gate:
 
 **STOP:** Do not proceed to strategy selection until the safety net is verified green — or the user has explicitly accepted an unverified safety net per the stopping rule above.
 
+Persistence on → once the gate passes, record the characterization tests (Key Files) and any accepted unverified safety net as decisions.
+
 ### Step 5: Choose Refactor Strategy and Pacing
 
 With the high-level plan approved and the safety net green, choose the implementation approach.
@@ -146,7 +148,7 @@ Ask the user to choose a pacing mode:
 
 Default to **slice-by-slice** when the user expresses no preference.
 
-Persistence on → record the characterization tests added in Step 4 (Key Files), any accepted unverified safety net (Step 4's stopping rule), and the chosen strategy and pacing as decisions.
+Persistence on → record the chosen strategy and pacing as a decision.
 
 ### Step 6: Refactor in Small Green Steps
 
@@ -161,7 +163,7 @@ For each slice:
 4. Run the applicable Active Anti-Pattern Scans.
 5. Fix violations before presenting the slice.
 6. Collect judgment calls for the slice via `framework:collaborative-judgment` and surface them before presenting the slice's code. Do not interrupt mid-slice unless the approved plan becomes unsafe or invalid.
-7. Persistence on → record the completed slice (which movement-plan item it delivered, plus changed files in Key Files) once the user accepts it — under full autonomy, once its checks pass — and before starting the next one.
+7. Persistence on → once the slice's checks pass, record it (which movement-plan item it delivered, plus changed files in Key Files) before starting the next one. A recorded slice the user later rejects → record its revert.
 
 Always apply:
 

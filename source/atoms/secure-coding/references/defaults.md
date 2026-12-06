@@ -473,14 +473,16 @@ function fetchWebhook(url):
 // FIXED: Validate URL scheme and destination
 ALLOWED_SCHEMES = {"https"}
 BLOCKED_IP_RANGES = ["127.0.0.0/8", "0.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
-                     "169.254.0.0/16", "::1/128", "fc00::/7", "fe80::/10"]
+                     "169.254.0.0/16", "100.64.0.0/10", "::/128", "::1/128", "::ffff:0:0/96",
+                     "fc00::/7", "fe80::/10"]
+// Normalize IPv4-mapped IPv6 (::ffff:a.b.c.d) to IPv4 before checking, or ::ffff:169.254.169.254 slips through
 
 function fetchWebhook(url):
   parsed = parseUrl(url)
   if parsed.scheme not in ALLOWED_SCHEMES:
     throw SecurityError("Only HTTPS URLs are allowed")
   resolvedIps = dns.resolveAll(parsed.host)
-  if any(isInRange(ip, BLOCKED_IP_RANGES) for ip in resolvedIps):
+  if any(isInRange(normalizeMapped(ip), BLOCKED_IP_RANGES) for ip in resolvedIps):
     throw SecurityError("URL resolves to a blocked IP range")
   // Connect to the address you checked -- fetching by hostname re-resolves it,
   // and DNS rebinding can then return an internal IP. Keep the hostname for TLS/Host.

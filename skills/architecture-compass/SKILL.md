@@ -29,6 +29,8 @@ When lines are found:
 
 **Settle the scope and its document first.** The user named a service, module, or folder → that scope. Otherwise the working directory is a monorepo or holds multiple independent services → ask which one to assess (Step 2's scope rule applies). Otherwise → the whole repository. The scope's insights document is `.lattice/insights/architecture.md` for the whole repository, or `.lattice/insights/architecture-{scope-slug}.md` for a service, module, or folder (slug = its path in kebab-case, e.g. `services/billing` → `architecture-services-billing.md`). Use this path everywhere this skill says "the insights document".
 
+**Migrate a legacy document first.** `.lattice/insights/architecture.md` exists and its Repository Identity names a narrower scope (an older version of this skill wrote every scope there) → move it to that scope's path and tell the user.
+
 **Check for the scope's existing insights document.** If it already exists:
 - Read it. Check the Session Status table using these three states:
   - `pending` — row exists, no content written yet
@@ -41,11 +43,9 @@ When lines are found:
 - Do not re-scan if Current Architecture is already `✅ agreed` and the staleness check passes.
 - Tell the user what was found and which phase the session resumes from.
 
-No document for this scope, but `.lattice/insights/architecture.md` exists and its Repository Identity names this scope (written by an older version of this skill) → treat that file as the scope's document and resume it as above.
-
 If no `.lattice/` config exists, offer to run `lattice-init` first. If declined, infer defaults from the scan.
 
-Load the project knowledge base through `framework:knowledge-priming` and the team's architecture standards through `framework:architecture`'s Config Resolution (`paths.knowledge_base`, `paths.architecture`) — these shape both the audit lens and the recommended direction proposal.
+Load the project knowledge base through `framework:knowledge-priming` and the team's architecture standards through `framework:architecture`'s Config Resolution (`paths.knowledge_base`, `paths.architecture`) — these shape both the audit lens and the recommended direction proposal. A key is unset but its document exists at the default `.lattice/standards/` path (`knowledge-base.md`, `architecture.md`, `language-idioms.md`) → load it anyway and tell the user to add the key.
 
 No existing document for this scope → proceed from Step 2.
 
