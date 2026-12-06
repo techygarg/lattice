@@ -1,6 +1,6 @@
 ---
 name: review-refiner
-description: "Facilitate a structured conversation to customize how the review molecule works -- atom loading rules, severity classification, report format, scope rules, insight capture, and health logging. Produces a formal review-standards.md document that the review molecule will use as its process configuration. Use when the user says 'customize review', 'configure review', 'review preferences', 'review settings', 'change review process', or 'set up review'."
+description: "Interview to customize the review process (review-standards.md): atom loading, severity, report format, scope rules, logging. Use when the user says 'customize review', 'configure review', 'review preferences', 'review settings', 'change review process', or 'set up review'."
 ---
 
 # Review Refiner

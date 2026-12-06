@@ -2,7 +2,7 @@
 
 These defaults synthesize Gerard Meszaros's xUnit Test Patterns, Kent Beck's TDD, Martin Fowler's testing guidance into one actionable set.
 
-If project has custom `.lattice/test-quality.md` (referenced through `.lattice/config.yaml`), that doc wins.
+Embedded defaults. A project document at `paths.test_quality` customizes them per SKILL.md Config Resolution — overlay (the default) replaces matching sections; override replaces this file.
 
 ## Table of Contents
 
@@ -229,18 +229,21 @@ function test_create_user():
   assertEqual(user.name, "Jane")
   // does not clean up -- next test might find this row
 
-// GOOD: Transaction rollback -- each test starts clean
-function should_persist_user():
+// GOOD: Transaction rollback in setup/teardown -- each test starts clean,
+// and the test body stays free of try/finally
+beforeEach():
   transaction = db.beginTransaction()
-  try:
-    userRepo = UserRepository(transaction)
-    userRepo.save(User(name: "Jane"))
+  userRepo = UserRepository(transaction)
 
-    found = userRepo.findByName("Jane")
+afterEach():
+  transaction.rollback()  // runs even when the test fails -- no state leaks
 
-    assertEqual(found.name, "Jane")
-  finally:
-    transaction.rollback()  // always rolls back -- no state leaks
+function should_persist_user():
+  userRepo.save(User(name: "Jane"))
+
+  found = userRepo.findByName("Jane")
+
+  assertEqual(found.name, "Jane")
 ```
 
 ### File System Isolation
@@ -369,19 +372,24 @@ func TestCalculateTotal_WithEmptyCart_ReturnsZero(t *testing.T)
 // The builder provides sensible defaults -- tests only override what matters
 
 class OrderBuilder:
-  id = "order-123"
-  customerId = "customer-456"
-  items = [Item("Default Widget", price: 10.00, quantity: 1)]
-  status = "pending"
-  createdAt = "2024-01-15T10:00:00Z"
+  DEFAULT_ITEM = Item("Default Widget", price: 10.00, quantity: 1)
+
+  constructor():  // fresh state per builder -- never share a mutable list across builders
+    this.id = "order-123"
+    this.customerId = "customer-456"
+    this.items = null  // null = "not specified" -> build() supplies the default item
+    this.status = "pending"
+    this.createdAt = "2024-01-15T10:00:00Z"
 
   function withId(id): this.id = id; return this
   function withCustomerId(id): this.customerId = id; return this
   function withItem(name, price, quantity):
-    this.items.append(Item(name, price, quantity)); return this
+    // explicit items replace the default -- totals in tests count only what the test added
+    this.items = (this.items ?? []) + [Item(name, price, quantity)]; return this
   function withNoItems(): this.items = []; return this
   function withStatus(status): this.status = status; return this
-  function build(): return Order(this.id, this.customerId, this.items, this.status, this.createdAt)
+  function build():
+    return Order(this.id, this.customerId, this.items ?? [DEFAULT_ITEM], this.status, this.createdAt)
 
 function anOrder(): return OrderBuilder()
 
@@ -452,6 +460,13 @@ function should_not_apply_discount_when_below_threshold():
   result = discountPolicy.apply(order)
 
   assertFalse(result.discountApplied)
+
+function should_not_apply_discount_when_exactly_at_threshold():  // the boundary is where bugs hide
+  order = anOrder().withTotal(AT_DISCOUNT_THRESHOLD).build()
+
+  result = discountPolicy.apply(order)
+
+  assertFalse(result.discountApplied)  // "exceeds" the threshold -- equal does not qualify
 ```
 
 ---

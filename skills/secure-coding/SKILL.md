@@ -1,6 +1,6 @@
 ---
 name: secure-coding
-description: "Apply security-conscious thinking when generating or modifying code. Enforces trust boundary awareness, input validation, injection prevention, secrets management, and defense-in-depth authorization. Use when generating code that handles user input, authentication, authorization, database queries, external APIs, or file operations, or when the user mentions 'security review', 'secure this', 'check for vulnerabilities', 'trust boundary', 'input validation', or 'OWASP'. Loaded automatically by the code-generating molecules (code-forge, refactor-safely, bug-fix). This skill governs the security posture of generated code -- not architecture (see architecture) and not code craft (see clean-code)."
+description: "Apply security checks when generating or modifying code that handles user input, auth, authorization, database queries, external APIs, or file operations: trust boundaries, validation, injection, secrets, SSRF, path traversal. Use when the user mentions 'security review', 'secure this', 'check for vulnerabilities', 'trust boundary', 'input validation', or 'OWASP'."
 ---
 
 # Secure Coding
@@ -30,7 +30,9 @@ Projects can customize this skill's standards. Resolution order:
 6. **OUTPUT ENCODING**: Is output encoded appropriately for its render context (HTML, JSON, URL)?
 7. **AUTHORIZATION**: Is authorization verified at the service layer, not just the controller? Does every endpoint enforce least privilege?
 8. **ERROR MESSAGES**: Do error messages exposed to users avoid revealing internal detail (stack traces, SQL queries, file paths)?
-9. **DEPENDENCIES**: Is each new third-party package necessary? Are versions pinned or constrained? Is any known-vulnerable package being added?
+9. **FILE PATHS**: Does any file path include external input? If so, is it canonicalized and confirmed to stay inside the allowed base directory?
+10. **OUTBOUND REQUESTS**: Does the server fetch a URL or host that external input controls? If so, are scheme and destination allowlisted, internal and metadata address ranges blocked, and redirects not followed blindly?
+11. **DEPENDENCIES**: Is each new third-party package necessary? Are versions pinned or constrained? Is any known-vulnerable package being added?
 
 All checks pass → state "Passes secure-coding. [next step]."
 
@@ -43,6 +45,8 @@ All checks pass → state "Passes secure-coding. [next step]."
 - [ ] **Hardcoded Secrets**: API key, password, or token in source code → use an env var or secret manager.
 - [ ] **Missing Authorization**: auth checked at login but not re-verified at the service or resource level → check at every layer.
 - [ ] **Overly Broad Permissions**: admin access granted where read-only suffices → apply least privilege.
+- [ ] **Path Traversal**: external input concatenated into a file path (`"/uploads/" + filename`) → canonicalize, then confirm the result stays under the base directory.
+- [ ] **Server-Side Request Forgery**: the server fetches a user-supplied URL (webhooks, previews, imports) → allowlist scheme and host, block internal/metadata IP ranges, connect to the checked address.
 - [ ] **Unvalidated Redirects**: a user-controlled URL used in a redirect → allowlist permitted destinations.
 - [ ] **Verbose Error Messages**: stack trace or SQL in an API response → return a generic message; log details server-side.
 - [ ] **Logging Sensitive Data**: passwords, tokens, or PII in log files → log the event, not the value; mask sensitive fields.

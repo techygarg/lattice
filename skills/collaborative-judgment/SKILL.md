@@ -1,6 +1,6 @@
 ---
 name: collaborative-judgment
-description: "Protocol for handling ambiguous decisions and missing/conflicting knowledge during code generation, design, and review. Ensures AI surfaces genuine judgment calls with structured options and stops on hallucination risk instead of silently assuming. Use when a decision has multiple valid approaches, when facts are missing or contradictory, when the user asks 'what should we do here?', 'is this a judgment call?', 'should I ask about this?', 'am I guessing here?', 'what are the tradeoffs?', or when deciding between two reasonable architectural or design options. Also composed by molecules to define how judgment calls and clarification requests are surfaced and resolved."
+description: "Surface genuine judgment calls as structured options, and stop to ask when facts are missing or conflicting instead of guessing. Use when a decision has multiple valid approaches, facts are missing or contradictory, or two reasonable design options compete, or when the user asks 'what should we do here?', 'is this a judgment call?', 'should I ask about this?', 'am I guessing here?', or 'what are the tradeoffs?'."
 ---
 # Collaborative Judgment
 

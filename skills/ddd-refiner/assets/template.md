@@ -268,6 +268,7 @@ class Account
 
   withdraw(amount):
     guard status is ACTIVE else throw InactiveAccountError
+    guard amount.isPositive() else throw InvalidAmountError   // a negative withdrawal would silently credit the account
     guard balance >= amount else throw InsufficientFundsError
     balance = balance.subtract(amount)
     raise FundsWithdrawn(id, amount, balance)

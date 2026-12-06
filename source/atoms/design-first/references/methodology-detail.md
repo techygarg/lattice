@@ -25,6 +25,7 @@ Poor version names tech (Level 2+), describes internal mechanisms (Level 3+), ad
 - **NotificationHandler**: Receives notification requests, validates payload, queues for delivery
 - **EmailDeliveryWorker**: Processes queued notifications, sends via configured provider
 - **DeliveryTracker**: Records delivery status, surfaces history for user queries
+- *Integration point*: existing job queue -- NotificationHandler owns the enqueue contract, EmailDeliveryWorker consumes it
 
 **Poor** -- includes interaction patterns or implementation:
 - **NotificationHandler**: Receives requests, validates payload, *calls EmailDeliveryWorker.send()*, *stores result in DeliveryTracker database*
@@ -47,12 +48,19 @@ Poor version defines function signatures (Level 4) and config detail (Level 5).
 
 ### Level 4: Contracts
 
-**Good** -- typed interfaces, no function bodies:
+**Good** -- typed interfaces, no function bodies; every Level 3 payload gets a type and every Level 3 interaction an interface, nothing more:
 ```typescript
-interface NotificationPayload {
+// Level 3 payloads
+interface NotificationRequest {
   recipient: string;
   template: string;
   variables: Record<string, string>;
+}
+
+interface DeliveryJob {
+  provider: string;
+  recipient: string;
+  renderedContent: string;
 }
 
 interface DeliveryResult {
@@ -61,22 +69,31 @@ interface DeliveryResult {
   error?: string;
 }
 
-interface EmailProvider {
-  send(payload: NotificationPayload): Promise<DeliveryResult>;
+// Level 3 interactions
+interface NotificationHandler {                          // 1. Controller → NotificationHandler
+  handle(request: NotificationRequest): Promise<void>;
+}
+
+interface DeliveryQueue {                                // 2–3. Handler → Queue → EmailDeliveryWorker (existing queue infrastructure)
+  enqueue(job: DeliveryJob): Promise<void>;
+  subscribe(consumer: (job: DeliveryJob) => Promise<void>): void;
+}
+
+interface DeliveryTracker {                              // 4. EmailDeliveryWorker → DeliveryTracker
+  record(result: DeliveryResult): Promise<void>;
 }
 ```
 
 **Poor** -- includes implementation logic:
 ```typescript
-interface EmailProvider {
-  send(payload: NotificationPayload): Promise<DeliveryResult>;
+interface DeliveryTracker {
+  record(result: DeliveryResult): Promise<void>;
 }
 
 // Implementation
-class SendGridProvider implements EmailProvider {
-  async send(payload: NotificationPayload): Promise<DeliveryResult> {
-    const response = await sendgrid.send({ to: payload.recipient, ... });
-    return { status: 'sent', timestamp: new Date() };
+class PostgresDeliveryTracker implements DeliveryTracker {
+  async record(result: DeliveryResult): Promise<void> {
+    await db.insert('deliveries', { status: result.status, at: result.timestamp });
   }
 }
 ```

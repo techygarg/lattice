@@ -1,6 +1,6 @@
 ---
 name: lattice-init
-description: "Guided setup and upgrade-check experience for Lattice projects -- scans the repository, detects existing configuration and outdated conventions, suggests refiners and available upgrades in priority order, and creates or reconciles the .lattice/ config. Bridges the gap between installing skills and getting first value, and between upgrading Lattice and adopting its newest conventions. Use when the user says 'lattice init', 'set up lattice', 'initialize lattice', 'get started with lattice', 'configure lattice for this project', 'check for lattice upgrades', or 'upgrade lattice conventions'."
+description: "Set up Lattice in a project or check for upgrades: scans the repo, reports configuration, suggests refiners and upgrades, creates .lattice/config.yaml. Use when the user says 'lattice init', 'set up lattice', 'initialize lattice', 'get started with lattice', 'configure lattice for this project', 'check for lattice upgrades', or 'upgrade lattice conventions'."
 ---
 
 # Lattice Init
@@ -47,6 +47,7 @@ If multiple language markers are found in the repo root, note all of them and as
 - `.lattice/standards/clean-code.md` → clean code refiner output
 - `.lattice/standards/ddd-principles.md` → DDD refiner output
 - `.lattice/standards/review-standards.md` → review refiner output
+- `.lattice/standards/requirement-standards.md` → requirement forge refiner output
 - Context base → feature context documents (count them). Resolve per `context-anchoring` Config Resolution: `paths.context_base`, else `.lattice/context/`.
 - Operational learnings → accumulated operational learnings. Resolve per `learning-harvest` Config Resolution: `paths.operational_learnings`, else `.lattice/learnings/operational-learnings.md`.
 - Review log → the path an `additional_instructions.review` line names, else `.lattice/reviews/review-log.md`.
@@ -76,6 +77,7 @@ Running mode: **[customized -- standards docs active below / built-in defaults -
 - Clean code standards: [.lattice/standards/clean-code.md / built-in default]
 - DDD standards: [.lattice/standards/ddd-principles.md / built-in default]
 - Review standards: [.lattice/standards/review-standards.md / built-in default]
+- Requirement standards: [.lattice/standards/requirement-standards.md / built-in default]
 - Context documents: [N found at <resolved context base> / none]
 - Review learnings: [found at <resolved learnings path> / none]
 - Review log: [found at <resolved review log path> / none]
@@ -118,6 +120,8 @@ Reached only when something needs attention (a gap above) or the user asked to c
 
       On confirmation, append verbatim between the markers -- touch nothing else in the file; skip silently if the markers already exist. On decline, print the block and say where to paste it later.
 
+9. **Requirement-forge-refiner** (if `.lattice/standards/requirement-standards.md` missing AND `.lattice/requirements/` exists) -- "Tailors how requirement-forge writes specs -- epic and feature definitions, AC format, scenario limits, priority notation, status workflow. Defaults work well for most teams, so optional."
+
 **For each gap**, present user:
 - What it does (one sentence, from descriptions above)
 - Three choices: **Run now**, **Skip for later**, or **Skip all remaining**
@@ -151,7 +155,7 @@ If the user runs at least one refiner, the refiner itself creates or updates the
 
 Lattice is set up. Here's the workflow:
 
-1. **Design a feature**: `/design-blueprint` -- walks through 5 progressive design levels
+1. **Design a feature**: `/design-blueprint` -- walks through 4 progressive design levels to an approved blueprint
 2. **Implement**: `/code-forge` -- generates code from the blueprint with built-in quality checks
 3. **Refactor safely**: `/refactor-safely` -- agrees the target structure first, adds characterization protection, and improves code without changing behavior
 4. **Fix a bug**: `/bug-fix` -- reproduces the failure, adds a regression test, and applies the minimal safe repair

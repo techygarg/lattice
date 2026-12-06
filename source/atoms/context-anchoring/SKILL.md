@@ -1,6 +1,6 @@
 ---
 name: context-anchoring
-description: "Manage per-feature living documents that capture decisions, constraints, and reasoning across AI sessions during active development. Scoped to feature-level work — design, implementation, bugfix, refactor — not for codebase-wide assessments or product-wide specifications (those define their own document lifecycles). Handles creating new context documents, loading existing ones, and enriching them with new decisions. Use when starting a new feature, resuming work, making technical decisions, resolving questions, or when context needs to persist across sessions. Use this skill whenever the user mentions 'load context', 'update context', 'context doc', 'decisions', 'continue where we left off', 'what did we decide', or 'capture this decision'."
+description: "Keep a per-feature living doc of decisions, constraints and reasoning across sessions (design, implementation, bugfix, refactor): create, load, enrich. Use when starting or resuming feature work, making technical decisions, resolving questions, or when context must persist across sessions, or when the user mentions 'load context', 'update context', 'context doc', 'decisions', 'continue where we left off', 'what did we decide', or 'capture this decision'."
 ---
 # Context Anchoring
 
@@ -159,7 +159,7 @@ This atom is composed by the molecules that orchestrate feature workflows:
 
 - **`design-blueprint`** — invokes **Create** or **Load** in Step 1 (Establish Context), then invokes **Enrich** at each design-level checkpoint to capture decisions as they emerge
 - **`code-forge`** — invokes **Load** in Step 1 (Establish Implementation Context), then invokes **Enrich** throughout Steps 3–5 to capture implementation decisions, key files, and resolved questions
-- **`refactor-safely`** — invokes **Document Discovery** and **Load** in Step 1, persists the approved refactor plan via **Enrich** in Step 3, and captures final decisions in Step 8
-- **`bug-fix`** — invokes **Document Discovery** and **Load** in Step 1, captures diagnosis and repair decisions via **Enrich** in Step 7
+- **`refactor-safely`** — invokes **Document Discovery** and **Load** in Step 1, persists the approved refactor plan via **Enrich** in Step 3, records characterization, strategy and each completed slice in Steps 5–6 (when persistence is on), and completes the record in Step 8
+- **`bug-fix`** — invokes **Document Discovery** and **Load** in Step 1, records the investigation via **Enrich** as it progresses (Steps 2–4, when persistence is on) and completes it in Step 7
 
 When a context doc is active (loaded in the current session), **Enrich** runs continuously -- the AI monitors the conversation for decisions worth capturing and suggests enrichment as they arise. This is not limited to the molecule that loaded the doc; any skill producing decisions can trigger an enrichment suggestion.
