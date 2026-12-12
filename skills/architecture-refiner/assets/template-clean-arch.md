@@ -340,11 +340,12 @@ class PostgresOrderRepository implements OrderRepository
 
 // services/ -- orchestration
 class OrderService
-  constructor(orderRepo: OrderRepository)
+  constructor(orderRepo: OrderRepository, eventPublisher: EventPublisher)
 
   createOrder(command: CreateOrderCommand): OrderId
     order = Order.create(command.customerId, command.items)
     orderRepo.save(order)
+    eventPublisher.publishAll(order.pullDomainEvents())
     return order.id
 ```
 
@@ -422,7 +423,7 @@ class UserResponse
 | **Domain involvement** | Full -- invariants enforced | None -- data flows DB → response DTO |
 | **Mapping** | Domain ↔ DAO (bidirectional) | DAO → Response DTO (one-directional, done in service) |
 
-### 4.4 When a Read Needs Domain
+### 4.4 When Read Needs Domain
 
 Rarely, a read requires domain logic -- e.g., access control depending on domain state. In these cases, use the command flow structure even though no state changes. The domain involvement is justified by the business rule.
 

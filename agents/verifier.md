@@ -56,6 +56,11 @@ Error path (nothing ran, so there is no summary.json to read): output
 `{"overallStatus": "error", "headline": "<what's missing: config path or
 script path, and where it was expected>"}` — no other fields.
 
+Interrupted path (a run directory was printed but it has no summary.json —
+e.g. the Bash call timed out): output `{"overallStatus": "error",
+"headline": "Run <runDir> did not finish; no summary.json was written"}` —
+no other fields.
+
 ## 4. Output
 
 Final message = the JSON object only — no fence, no prose around it, no raw

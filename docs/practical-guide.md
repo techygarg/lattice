@@ -180,7 +180,7 @@ Yes. Create the file directly under `.lattice/standards/` (e.g., `architecture.m
 
 ### How do I add project-specific rules that don't exist in any atom's defaults?
 
-Add a new section to the standards document of the atom that owns the rule, in `overlay` mode — a section whose heading matches no default is appended after the defaults and enforced alongside them (e.g., a team error-code rule goes in `clean-code.md`, a layer rule in `architecture.md`). Use `.lattice/standards/knowledge-base.md` only for project facts other skills cannot infer from code — stack, structure, project conventions — not for coding, architecture, domain, security, or test rules; those belong to their atoms (see knowledge-priming's scope boundary).
+Add a new section to the standards document of the atom that owns the rule (create it with the atom's refiner, or by hand with its `paths.*` key set, if you have none), in `overlay` mode — a section whose heading matches no default is appended after the defaults and enforced alongside them (e.g., a team error-code rule goes in `clean-code.md`, a layer rule in `architecture.md`). Use `.lattice/standards/knowledge-base.md` only for project facts other skills cannot infer from code — stack, structure, project conventions — not for coding, architecture, domain, security, or test rules; those belong to their atoms (see knowledge-priming's scope boundary).
 
 ### I keep repeating the same instruction every time I run a molecule. Where do I put it?
 
@@ -240,11 +240,11 @@ Inside-out means code-forge implements from the innermost layer of your architec
 
 ### My codebase has significant architectural debt. Where do I start?
 
-Run `/architecture-compass`. It scans the repository, conducts a short targeted interview, then leads a collaborative session to agree on the current architectural state and a recommended direction. The output is `.lattice/insights/architecture.md` — an insights document capturing what was found, what was agreed, and what to do first. The first moves in the document guide which existing molecules to use next: `/refactor-safely` for moving existing code, `/design-blueprint` + `/code-forge` for introducing new structures.
+Run `/architecture-compass`. It scans the repository, conducts a short targeted interview, then leads a collaborative session to agree on the current architectural state and a recommended direction. The output is `.lattice/insights/architecture.md` (or `architecture-{scope-slug}.md` when you assess one service, module or folder) — an insights document capturing what was found, what was agreed, and what to do first. The first moves in the document guide which existing molecules to use next: `/refactor-safely` for moving existing code, `/design-blueprint` + `/code-forge` for introducing new structures.
 
 ### What does `/architecture-compass` actually produce?
 
-A single document at `.lattice/insights/architecture.md` with: repository identity, why the team is doing this (from the interview), archaeology findings (dead code, duplicates, hidden coupling), domain map, current architecture with Mermaid diagram, recommended direction with diagram and annotated folder tree, gap assessment, and first moves (2–3 structural decisions with molecule guidance). Not a full execution plan — an orientation document.
+A single document per assessed scope — `.lattice/insights/architecture.md` for the whole repository, `architecture-{scope-slug}.md` for a service, module or folder — with: repository identity, why the team is doing this (from the interview), archaeology findings (dead code, duplicates, hidden coupling), domain map, current architecture with Mermaid diagram, recommended direction with diagram and annotated folder tree, gap assessment, and first moves (2–3 structural decisions with molecule guidance). Not a full execution plan — an orientation document.
 
 ### How long does a session take?
 

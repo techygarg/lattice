@@ -22,7 +22,7 @@ Replace {language} and {version} in frontmatter with lowercase identifier and ve
 <!-- INTERVIEW GUIDANCE:
 This section is consumed by:
 - clean-code atom §8 (Error Handling) — adapts throw/catch pseudocode to language idioms
-- secure-coding atom §1 (Trust Boundary Identification) — adapts error message patterns at boundaries
+- secure-coding atom §2 (Input Validation Patterns) — adapts validation error-message patterns
 
 PROPOSE based on detected language (see SKILL.md Language-Specific Proposals).
 Present: "For [Language], the idiomatic error handling approach is [proposal]. Does this match your team?"

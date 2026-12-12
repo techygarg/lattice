@@ -383,9 +383,11 @@ class OrderBuilder:
 
   function withId(id): this.id = id; return this
   function withCustomerId(id): this.customerId = id; return this
-  function withItem(name, price, quantity):
+  function withItem(name, price = 10.00, quantity = 1):
     // explicit items replace the default -- totals in tests count only what the test added
     this.items = (this.items ?? []) + [Item(name, price, quantity)]; return this
+  function withTotal(total): this.items = [Item("Item", total, 1)]; return this  // a single item worth `total`
+  function withQuantity(quantity): this.items = [Item("Item", 10.00, quantity)]; return this
   function withNoItems(): this.items = []; return this
   function withStatus(status): this.status = status; return this
   function build():

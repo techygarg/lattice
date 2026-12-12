@@ -20,7 +20,7 @@ Read, apply:
 
 ### Step 1: Load Existing Context
 
-**Settle the scope and its document first.** The user named a service, module, or folder → that scope. Otherwise the working directory is a monorepo or holds multiple independent services → ask which one to assess (Step 2's scope rule applies). Otherwise → the whole repository. The scope's insights document is `.lattice/insights/architecture.md` for the whole repository, or `.lattice/insights/architecture-{scope-slug}.md` for a service, module, or folder (slug = its path in kebab-case, e.g. `services/billing` → `architecture-services-billing.md`). Use this path everywhere this skill says "the insights document".
+**Settle the scope and its document first.** The user named a service, module, or folder → that scope. Otherwise the working directory is a monorepo or holds multiple independent services → ask which one to assess (Step 2's scope rule applies). Otherwise → the whole repository. The scope's insights document is `.lattice/insights/architecture.md` for the whole repository, or `.lattice/insights/architecture-{scope-slug}.md` for a service, module, or folder (slug = its repo-root-relative path, lowercased, with `/` replaced by `-`, e.g. `services/billing` → `architecture-services-billing.md`; before creating one, list `.lattice/insights/` and use an existing document whose Repository Identity names the same scope). Use this path everywhere this skill says "the insights document".
 
 **Migrate a legacy document first.** `.lattice/insights/architecture.md` exists and its Repository Identity names a service, module, or folder rather than the whole repository (an older version of this skill wrote every scope there) → propose moving it to that scope's path, naming both paths. **STOP:** Move only after the user confirms. The scope is unclear from Repository Identity, or a document already exists at the target path → ask the user instead of moving. Declined → **STOP:** ask the user to rename or relocate the file before continuing — it would otherwise be read as this run's document.
 
@@ -38,7 +38,7 @@ Read, apply:
 
 If no `.lattice/` config exists, offer to run `lattice-init` first. If declined, infer defaults from the scan.
 
-Load the project knowledge base through `framework:knowledge-priming` and the team's architecture standards through `framework:architecture`'s Config Resolution (`paths.knowledge_base`, `paths.architecture`) — these shape both the audit lens and the recommended direction proposal. A key is unset but its document exists at the default `.lattice/standards/` path (`knowledge-base.md`, `architecture.md`, `language-idioms.md`) → load it anyway and tell the user to add the key.
+Load the project knowledge base through `framework:knowledge-priming` and the team's architecture standards through `framework:architecture`'s Config Resolution (`paths.knowledge_base`, `paths.architecture`), plus the language idioms document at `paths.language_idioms` — these shape both the audit lens and the recommended direction proposal. A key is unset but its document exists at the default `.lattice/standards/` path (`knowledge-base.md`, `architecture.md`, `language-idioms.md`) → read it for this skill's audit lens and tell the user to add the key (the atoms themselves still resolve only through the key).
 
 No existing document for this scope → proceed from Step 2.
 
@@ -99,7 +99,7 @@ Read `references/interview-guide.md`. Apply the four-act arc, question bank per 
 
 **If the user explicitly declines the interview** ("just analyze the code", "don't ask me questions"): *"The recommended direction will be based solely on code signals without team context. It may miss delivery constraints, team topology, or unstated goals. Proceed?"* Not confirmed → run the interview. Confirmed → flag the Team Vision section as "inferred, not confirmed," write Why We're Doing This as "not captured — interview declined," run the persist below, then go to Step 4.
 
-**Persist after the interview** (or after the user declines it): write the insights document in the Step 7 structure — Repository Identity, Why We're Doing This, Team Vision & Guardrails, Archaeology Findings, Domain Map — with `Scan + Interview` as `complete` and every later phase `pending`. Create `.lattice/insights/` if missing.
+**Persist after the interview** (or after the user declines it): write the insights document in the Step 7 structure — Repository Identity, Why We're Doing This (with a **Risks** line for the interview guide's red flags, high-risk zones, hidden contracts, and bus-factor notes), Team Vision & Guardrails, Archaeology Findings, Domain Map — with `Scan + Interview` as `complete` and every later phase `pending`. Create `.lattice/insights/` if missing.
 
 **STOP:** Act 3 answers are architectural inputs, not soft context. The recommended direction in Step 5 must visibly respond to what the team said in Act 3. Consult the answer interpretation table in `references/interview-guide.md` before forming the recommendation.
 
@@ -177,7 +177,7 @@ graph TD
   style [ActualDomainLayer] fill:#6f9
 ```
 
-- Annotated target folder tree — layers as directories, representative files per layer with one-line role annotations. Apply `framework:knowledge-priming` and the language idioms document at `paths.language_idioms` (when set and the document exists) to ensure layer names and file naming conventions match this codebase's language and framework — not a generic OOP template. Not exhaustive — enough to make the structure unambiguous.
+- Annotated target folder tree — layers as directories, representative files per layer with one-line role annotations. Apply `framework:knowledge-priming` and the language idioms document Step 1 loaded (if any) to ensure layer names and file naming conventions match this codebase's language and framework — not a generic OOP template. Not exhaustive — enough to make the structure unambiguous.
 - Bounded context map (when DDD applies)
 
 Ask: *"Does this direction address the pain you described? Are there constraints or preferences that should change this proposal?"*
@@ -288,4 +288,4 @@ Must change / Should change / Explicitly defer / Leave alone.
 
 Use today's date in YYYY-MM-DD format wherever `[date]` appears in the Session Status table.
 
-On subsequent sessions that resume this document, append an entry to the Progress Log before closing: date, which phase was revisited, what changed, any new findings that emerged.
+On a session that resumed this document, append a Progress Log entry at each persist (Steps 4–7): date, which phase was revisited, what changed, any new findings that emerged.

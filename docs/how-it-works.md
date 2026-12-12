@@ -245,13 +245,13 @@ Architectural thinking partner for existing repositories. Orients by agreeing cu
 **Scoped to one repository, module, or folder.**
 
 **Workflow**:
-1. Load or resume from existing `.lattice/insights/architecture.md`
+1. Settle the scope; load or resume its insights document (`.lattice/insights/architecture.md` for the whole repo, `architecture-{scope-slug}.md` for a service, module or folder)
 2. Silent codebase scan (15-25 targeted reads, archaeology pass)
 3. Four-act interview: Burning Platform, History, Vision, Guardrails
 4. Current architecture agreement (Mermaid diagram, explicit confirmation gate)
 5. Recommended direction (minimum viable, explicit confirmation gate, valid stopping point)
 6. Gap assessment and 2-3 first moves with success criteria
-7. Write `.lattice/insights/architecture.md`
+7. Finalize the insights document (each section is written as it is gathered or agreed)
 
 ### review
 
