@@ -115,6 +115,9 @@ Controller  →  Handler  →  Queue  →  Worker  →  Tracker
    |              |--job----->|          |          |
    |              |           |--job---->|          |
    |              |           |          |--result->|
+   |              |           |<--retry--|          |
+   |--history query-------------------------------->|
+   |<--DeliveryResult[]-----------------------------|
 ```
 
 **Mermaid notation**:
@@ -124,6 +127,9 @@ sequenceDiagram
     Handler->>Queue: DeliveryJob
     Queue->>Worker: DeliveryJob
     Worker->>Tracker: DeliveryResult
+    Worker->>Queue: DeliveryJob (retry)
+    Controller->>Tracker: history query (recipient)
+    Tracker-->>Controller: DeliveryResult[]
 ```
 
 Label each arrow with data that passes -- not method name, not implementation detail. Focus *what* moves between components.
