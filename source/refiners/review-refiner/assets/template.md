@@ -519,7 +519,7 @@ Each entry is a structured summary, max **8 lines**:
 ## YYYY-MM-DD — [feature/scope name]
 - **Scope**: [file count], [layers touched]
 - **Atoms**: [atoms loaded for this review]
-- **Result**: [critical count] critical, [warning count] warning, [suggestion count] suggestion
+- **Result**: [count per severity level from §2]
 - **Key findings**: [top 2-3 specific findings, one line each]
 - **Strengths**: [one positive highlight]
 ```

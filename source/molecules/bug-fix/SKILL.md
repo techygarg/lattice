@@ -21,7 +21,9 @@ Load these skills based on bug scope:
 
 **Where this workflow overrides its atoms** — on these points the text here wins over the atom's own wording:
 
-- **Confirmations** (context-anchoring): with persistence on, write Enrich entries without a separate confirmation, and say what was recorded.
+- **Confirmations** (context-anchoring): Load an exact match for the feature the user named without asking. With persistence on, write Enrich entries without a separate confirmation, and say what was recorded.
+- **Status** (context-anchoring): never change a loaded doc's `status`; a doc created here stays `draft`.
+- **Learnings queue** (learning-harvest): do not surface the queue mid-investigation — the Step 7 Harvest takes it.
 
 <!-- include: additional-instructions -->
 
@@ -34,7 +36,10 @@ Start from the failure, not from a proposed fix.
 - Gather the **observed behavior**, the **expected behavior**, the **reproduction path**, and any evidence: failing test, error message, stack trace, log excerpt, request payload, recent change.
 - Run `framework:learning-harvest` Load behavior. Focus hint: "bug investigation — focus: reliability, quality signals".
 - Run `framework:context-anchoring` Document Discovery to check for an existing context doc covering the affected feature/module:
-  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while diagnosing. An open investigation of this same bug is already logged in it → confirm with the user whether to resume it or start fresh. Resume → continue at the first step whose output the doc does not yet record: no bug contract → Step 2; test bug recorded, or fix applied → Step 6; contract but no regression test → Step 3; regression test but no repair decision → Step 4; repair decision recorded → Step 5.
+  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while diagnosing. An open investigation of this same bug is logged in it (`[Bug: …]` entries after the last `[Bug: closed]` or `[Bug: abandoned]`) → confirm with the user whether to resume it or start fresh. Start fresh → append `[Bug: abandoned]`. Resume →
+    1. Persistence is on (Step 2's Persistence check, rule 1).
+    2. List uncommitted changes and run the baseline tests recorded in `[Bug: test]`, if any. Changes the record does not account for → show them and ask whether to keep them as work in progress or leave them aside. **STOP:** Never revert anything on resume without the user's confirmation.
+    3. Continue at the first match, reading the latest tagged entries: `[Bug: test-bug]` or `[Bug: fix]` → Step 6; `[Bug: repair]` → Step 5; `[Bug: test]` → Step 4; `[Bug: contract]` with no later `[Bug: hypothesis-rejected]` → Step 3; otherwise → Step 2.
   - **Not found** → Proceed from the bug report and the current code. Do not block diagnosis on a missing context doc.
 
 End the step by summarizing the bug in one sentence:
@@ -53,12 +58,12 @@ Reproduce the failure using the strongest evidence available, in this order:
 2. **New failing automated test** -- preferred when no test exists yet.
 3. **Executable reproduction path** -- command, request sequence, or deterministic manual flow when automation is not yet possible.
 
-Nothing reproduces it → report what was tried and what evidence would help, and ask for it. The "bug" is intended behavior → say so with the code or doc that defines it, and end without a fix.
+Nothing reproduces it → report what was tried and what evidence would help, and ask for it. The "bug" is intended behavior → say so with the code or doc that defines it, and end without a fix. Either exit with a loaded context doc that holds an open `[Bug: …]` record → append `[Bug: closed]` with the outcome.
 
 Localize the issue before editing:
 
 - **Which layer is the likely source?** Use the layer definitions from `framework:architecture` to identify which architectural layer the defect originates in.
-- **Production bug or test bug?** Sometimes the code is correct and the test or fixture is wrong. Test bug → fix the test or fixture so it asserts the correct behavior, apply `framework:test-quality` to it, confirm it passes against the unchanged production code, run the Persistence check below, then skip to Step 6; Steps 3–5 apply only to production defects.
+- **Production bug or test bug?** Sometimes the code is correct and the test or fixture is wrong. Test bug → cite the evidence (requirement, spec, or code logic) that the test's assertion is wrong. **STOP:** Confirm with the user before changing an existing assertion. Confirmed → fix the test or fixture so it asserts the correct behavior, apply `framework:test-quality` to it, confirm it passes against the unchanged production code, run the Persistence check below, then skip to Step 6; Steps 3–5 apply only to production defects.
 - **Failure symptom or root cause?** The crashing line is often downstream of the real defect.
 - **Does the bug cross a trust boundary?** If yes, `framework:secure-coding` applies to the fix (Step 5).
 - **Does it involve domain invariants or aggregate behavior?** If yes, `framework:domain-driven-design` applies to the fix (Step 5).
@@ -87,7 +92,7 @@ End the step with an explicit bug contract:
 2. Investigation is complex, involves multiple hypotheses, or is likely to span multiple sessions → ask whether the user wants to persist the diagnosis and repair decisions. Yes → propose creating a context doc; confirm the doc name per `framework:context-anchoring`, then use it as the source of truth.
 3. Otherwise (the user declines, or the bug is narrow and local) → non-persistent mode. The repair workflow still applies; decisions remain in-session.
 
-Persistence on → Enrich now with the bug summary, the bug contract (C / P / Preserved), and the stated hypothesis, so an interrupted session can resume. Record the regression test after Step 3, the repair decision after Step 4, and the applied fix (changed files) after Step 5 the same way — or, on the test-bug path, the test-bug classification; Step 7 completes the record.
+Persistence on → Enrich now with a `[Bug: contract]` Decisions Log entry (skip it on the test-bug path): the bug summary, C / P / Preserved, and the stated hypothesis. Record each later milestone the same way, putting names and files in the entry text (Key Files dedup can hide a path that is already listed): `[Bug: test]` after Step 3 (the regression test and the Phase B baseline tests), `[Bug: repair]` after Step 4, `[Bug: fix]` after Step 5 (changed files); on the test-bug path, `[Bug: test-bug]` (the corrected test and its evidence). Step 7 closes the record.
 
 ### Step 3: Add Regression Protection First
 
@@ -99,7 +104,7 @@ Persistence on → Enrich now with the bug summary, the bug contract (C / P / Pr
 - Assert the correct expected outcome (postcondition P), not just the absence of failure.
 - Apply `framework:test-quality` inline while writing it.
 - Run it against the unfixed code where the environment allows, and confirm RED. If tests cannot be executed here, say so explicitly — the reproducer then counts as unverified, and the limitations below apply.
-  - Green before any fix → the bug-condition hypothesis is wrong. **STOP:** Do not proceed — return to Step 2 and re-localize. Persistence on → append a decision entry recording the rejected hypothesis and the corrected one.
+  - Green before any fix → the bug-condition hypothesis is wrong. **STOP:** Do not proceed — return to Step 2 and re-localize. Persistence on → append `[Bug: hypothesis-rejected]` with the rejected and the corrected hypothesis.
 
 **Stopping rule**:
 
@@ -111,9 +116,9 @@ Persistence on → Enrich now with the bug summary, the bug contract (C / P / Pr
 **Phase B — Preservation Baseline (must stay GREEN)**
 
 - Identify existing tests covering behavior outside C.
-- Important adjacent behavior has no coverage → add at most 2–3 targeted characterization tests.
+- Important adjacent behavior has no coverage → add 2–3 targeted characterization tests — more when the fix will change code shared by inputs outside C.
 - Confirm every preservation-baseline test is green before applying the fix.
-- **STOP:** These tests must remain green through every change in Step 5 — any flip to red means the fix has side effects; narrow the scope before continuing.
+- **STOP:** These tests must remain green through every change in Step 5. One flips to red → decide which it is: it asserts behavior outside C → the fix has side effects; rework the root-cause fix (never by routing C around the shared path, Step 4). It asserts the buggy behavior itself → it is a second test bug; show the evidence and confirm with the user before changing it.
 
 ### Step 4: Choose the Minimal Safe Fix
 
@@ -183,6 +188,7 @@ If a context doc is active (persistence on in Step 2), use `framework:context-an
 - Repair decision: why this fix was chosen over the alternatives.
 - Protection added: the regression test or executable reproducer now guarding the behavior.
 - Key files changed: path + role in the doc's Key Files table (skip a path already listed).
+- End with a `[Bug: closed]` entry.
 
 No context doc exists and the fix exposed a non-trivial design or domain lesson → suggest creating one so the lesson survives the session.
 

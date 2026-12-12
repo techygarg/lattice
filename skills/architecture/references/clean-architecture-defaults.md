@@ -338,8 +338,8 @@ class Order
     // ...
 
 // GOOD: Domain receives data as a value; the application service fetches it
-// services/ -- read-only lookup contract lives in the application layer, never in the domain (see 4.3)
-interface TaxRateProvider
+// services/ -- an application-layer lookup port (not a Provider: it returns a value, not DAOs, and serves a command); never in the domain
+interface TaxRateLookup
   getCurrentRate(region: Region): TaxRate
 
 // domain/entities/ -- no imports from outer layers
@@ -348,7 +348,7 @@ class Order
     // pure business logic, no I/O
 
 class OrderService
-  constructor(taxRates: TaxRateProvider, orders: OrderRepository)
+  constructor(taxRates: TaxRateLookup, orderRepo: OrderRepository)
 
   createOrder(command: CreateOrderCommand):
     rate = taxRates.getCurrentRate(command.region)

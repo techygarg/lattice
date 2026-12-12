@@ -29,7 +29,7 @@ When lines are found:
 
 **Settle the scope and its document first.** The user named a service, module, or folder → that scope. Otherwise the working directory is a monorepo or holds multiple independent services → ask which one to assess (Step 2's scope rule applies). Otherwise → the whole repository. The scope's insights document is `.lattice/insights/architecture.md` for the whole repository, or `.lattice/insights/architecture-{scope-slug}.md` for a service, module, or folder (slug = its path in kebab-case, e.g. `services/billing` → `architecture-services-billing.md`). Use this path everywhere this skill says "the insights document".
 
-**Migrate a legacy document first.** `.lattice/insights/architecture.md` exists and its Repository Identity names a narrower scope (an older version of this skill wrote every scope there) → move it to that scope's path and tell the user.
+**Migrate a legacy document first.** `.lattice/insights/architecture.md` exists and its Repository Identity names a service, module, or folder rather than the whole repository (an older version of this skill wrote every scope there) → propose moving it to that scope's path, naming both paths. **STOP:** Move only after the user confirms. The scope is unclear from Repository Identity, or a document already exists at the target path → ask the user instead of moving. Declined → **STOP:** ask the user to rename or relocate the file before continuing — it would otherwise be read as this run's document.
 
 **Check for the scope's existing insights document.** If it already exists:
 - Read it. Check the Session Status table using these three states:
@@ -37,9 +37,9 @@ When lines are found:
   - `in-progress` — content exists in the section but no agreed date recorded
   - `✅ agreed` — content exists and date is recorded
 - Resume from the earliest `pending` or `in-progress` phase. For `in-progress` phases: present the existing content for re-confirmation rather than regenerating it.
-- **Every phase `✅ agreed`** → ask which phase to revisit. Set that row to `in-progress` and every later row to `pending` (keep their content for re-confirmation), then resume there.
+- **Every phase `✅ agreed`, or the user asks to revisit a phase** (run the staleness check below first) → ask which phase to revisit. Set that row and every later agreed row to `in-progress` (keep their content, clear their dates), then resume there; each is re-presented for re-confirmation in turn. Revisiting Current Architecture → run the lightweight re-scan (Steps 2.1 and 2.6) first and present what changed alongside the existing map.
 - **Resuming at Current Architecture without its content** (`pending`, or `in-progress` with an empty section — the previous session's scan context is lost): re-run the Step 2 scan before presenting Step 4. Interview answers already recorded in the document stand — do not repeat Step 3.
-- **Staleness check** (skip when no phase is agreed yet): If the most recent `✅ agreed` date in the Session Status table is older than 30 days, run a lightweight re-scan (Steps 2.1 and 2.6 only — tree + imports). If material structural changes are detected, present them and ask whether Current Architecture needs revision before proceeding.
+- **Staleness check** (skip when no phase is agreed yet): If the most recent `✅ agreed` date in the Session Status table is older than 30 days, run a lightweight re-scan (Steps 2.1 and 2.6 only — tree + imports). If material structural changes are detected, present them and ask whether Current Architecture needs revision before proceeding. Yes → revisit Current Architecture (rule above).
 - Do not re-scan if Current Architecture is already `✅ agreed` and the staleness check passes.
 - Tell the user what was found and which phase the session resumes from.
 

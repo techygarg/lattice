@@ -144,8 +144,9 @@ function readFile(userPath):
 
 // GOOD: Canonicalize and validate against allowlist
 function readFile(userPath):
-  canonicalPath = fs.realpath(UPLOAD_DIR + "/" + userPath)
-  if not canonicalPath.startsWith(UPLOAD_DIR + "/"):  // trailing "/" -- otherwise "/uploads-evil" passes
+  baseDir = fs.realpath(UPLOAD_DIR)                    // canonicalize the base too -- it may itself be a symlink
+  canonicalPath = fs.realpath(baseDir + "/" + userPath)
+  if not canonicalPath.startsWith(baseDir + "/"):      // trailing "/" -- otherwise "/uploads-evil" passes
     throw SecurityError("Path traversal detected")
   return fs.read(canonicalPath)
 ```
@@ -455,7 +456,7 @@ function serveFile(filename):
 
 // FIXED: Canonicalize and validate
 function serveFile(filename):
-  basePath = "/var/uploads"
+  basePath = realpath("/var/uploads")    // canonical base -- e.g. /var is a symlink on macOS
   requestedPath = realpath(basePath + "/" + filename)
   if not requestedPath.startsWith(basePath + "/"):
     throw SecurityError("Access denied: path traversal attempt")
@@ -475,7 +476,8 @@ ALLOWED_SCHEMES = {"https"}
 BLOCKED_IP_RANGES = ["127.0.0.0/8", "0.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
                      "169.254.0.0/16", "100.64.0.0/10", "::/128", "::1/128", "::ffff:0:0/96",
                      "fc00::/7", "fe80::/10"]
-// Normalize IPv4-mapped IPv6 (::ffff:a.b.c.d) to IPv4 before checking, or ::ffff:169.254.169.254 slips through
+// Normalize IPv4-mapped IPv6 (::ffff:a.b.c.d) to IPv4 so the IPv4 ranges apply; ::ffff:0:0/96 is a backstop.
+// A library "is global unicast" check is safer than any hand-kept list (NAT64, 6to4 and reserved ranges also exist).
 
 function fetchWebhook(url):
   parsed = parseUrl(url)

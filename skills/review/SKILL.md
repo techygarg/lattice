@@ -56,20 +56,22 @@ Run `framework:learning-harvest` Load behavior. Focus hint: "review session — 
 
 Determine the delta — the code under review — using the first rule that matches:
 
-1. **The user names a PR** → its diff (e.g., `gh pr diff <number>`).
+1. **The user names a PR, or says "this PR" / "my PR"** → that PR's diff (`gh pr diff <number>`; no number → the current branch's PR; none found → rule 5). The PR's branch is not checked out → say that surrounding-code and test lookups read the local tree.
 2. **The user names a commit, branch, or range** → that diff (e.g., `git diff <base>...<branch>`).
 3. **The user names files** → those files, reviewed in full.
 4. **The user names a feature or module** → identify its files in the codebase; review those files in full.
-5. **Nothing named, in a git repository** → uncommitted changes: `git diff HEAD` (staged and unstaged) plus untracked files from `git status --porcelain`. None → the current branch against the default branch (`git diff <default-branch>...HEAD`); resolve the default branch from `git symbolic-ref refs/remotes/origin/HEAD`, else `main`, else `master`, else ask.
+5. **Nothing named, in a git repository** → uncommitted changes: `git diff HEAD` (staged and unstaged) plus untracked files from `git ls-files --others --exclude-standard`, excluding `.lattice/` (Lattice's own documents, including this review's log). None → the current branch against the default branch (`git diff <default-branch>...HEAD`); resolve the default branch from `git symbolic-ref refs/remotes/origin/HEAD`, else `main`, else `master`, else ask.
 6. **Nothing named, not a git repository** → ask which files to review.
 
 Files reviewed in full (rules 3–4) count as changed in their entirety: every behavior in them is "added or changed" for the classification and passes below.
 
 **Config override (§4 Scope Rules)** — apply after identifying the delta, before classifying it:
 - **Directory exclusions**: remove matching files from the delta.
-- **Directory inclusions (always-full-scan)**: when the delta touches a file in an always-full-scan directory, add every file in that directory.
+- **Directory inclusions (always-full-scan)**: when the delta touches a file in an always-full-scan directory, add every file in that directory; those files are reviewed in full, including issues that predate the delta.
 - **Surrounding-code policy**: replace Step 3's scope rule with the configured policy — `strict` (delta only), `default` (Step 3's rule), or `expansive` (delta plus surrounding context).
 - **Dependency expansion** (off by default): when enabled, add files that directly import from changed files.
+
+State the final delta (after §4) in one line — e.g., "Reviewing uncommitted changes: 4 files" — before reviewing.
 
 **STOP:** Delta empty (including after §4 exclusions) → say "Nothing to review — [what was checked] has no changes." and end. Do not review the whole codebase instead.
 
@@ -95,7 +97,7 @@ Classify the delta:
 
 Load each atom through its own Config Resolution, so the team's standards doc (overlay or override) and language idioms set the thresholds and rules the review applies. Run the atoms independently — each against the parts of the delta relevant to it. Step 4 merges their findings.
 
-**Config override (§1 Atom Loading Policy)** — a conditional-loading table in §1 replaces the table above; a §1 without one keeps it. A §1 table copied from an older default (its test-quality trigger is only "Delta includes test files", or its DDD row names a configured domain folder) → tell the user it is stale, and use the table above for every row they did not change. Then apply:
+**Config override (§1 Atom Loading Policy)** — a conditional-loading table in §1 replaces the table above; a §1 without one keeps it. In overlay mode, a §1 table whose test-quality row is exactly "Delta includes test files" differs from the current default → apply it as written, and mention once in the report that the current default also loads test-quality for production changes and that `/refiners-update` can adopt it. Then apply:
 - **Always-load additions**: load the listed atoms on every review (e.g., `secure-coding`). **STOP:** `clean-code` and `knowledge-priming` stay always-loaded regardless of config.
 - **Suppressed atoms**: never load the listed atoms, even when the delta matches their condition.
 - **Custom path-based triggers**: delta includes a file matching a configured pattern → load the associated atom regardless of the table.
@@ -115,11 +117,11 @@ For each loaded atom, run Passes 1 and 2. Pass 3 runs only for `test-quality`; P
 - The symptom observed in the delta
 - A fix adapted to the code
 
-**Pass 3 -- Missing Coverage** (`test-quality` loaded because the delta adds or changes production behavior): for each added or changed behavior, find a test — in the delta or the existing suite — that exercises it. None found → record a finding at the "should fix" level — `warning` by default, or the matching level of a custom §2 — (`test-quality: missing coverage`) naming the untested behavior and the test to add.
+**Pass 3 -- Missing Coverage** (`test-quality` loaded because the delta adds or changes production behavior): for each added or changed behavior, look for a test that exercises it — in the delta, and in the test file that mirrors the source file. None found → record a finding at the "should fix" level — `warning` by default; with custom §2 levels, the level whose guidance reads "should fix", else the second-highest — labelled `test-quality: missing coverage`, naming the untested behavior and the test to add. The project has no test suite at all → record one finding for the delta instead of one per behavior; a file reviewed in full with no mirror test file → one finding for that file. Files added by §4 expansion are not "changed" for this pass. Under review, test-quality's Class-Level Review does not run — this pass covers coverage, and atom "blocking" wording maps to this review's severity levels.
 
-**Pass 4 -- Learnings Recurrence** (learnings were loaded in Step 1): for each loaded entry that names a recurring quality issue, check whether the delta repeats it. Repeated → record a finding, classified per Step 4's severity levels, that cites the learning.
+**Pass 4 -- Learnings Recurrence** (learnings were loaded in Step 1): for each entry the Load surfaced that names a recurring quality issue, check whether the delta repeats it. Repeated → record a finding labelled `learnings: recurrence`, citing the learning, at the lowest severity level (`suggestion` by default). An atom check also fails on the same code → cite the learning on that atom finding instead of recording a separate one.
 
-**Scope rule**: review the delta only. Exception: a change in the delta creates a new violation in surrounding code (e.g., a new dependency breaks the dependency rule for an existing file) → record it, and note that the finding comes from the delta's impact, not from a pre-existing issue. **STOP:** Never report pre-existing issues in unchanged code.
+**Scope rule**: review the delta only. Exception: a change in the delta creates a new violation in surrounding code (e.g., a new dependency breaks the dependency rule for an existing file) → record it, and note that the finding comes from the delta's impact, not from a pre-existing issue. **STOP:** Never report pre-existing issues in unchanged code — except in files reviewed in full (rules 3–4, §4 always-full-scan).
 
 **Config override (§7 Custom Review Dimensions)** — run after the passes above:
 - For each dimension, check whether the delta matches its `trigger`.
@@ -130,7 +132,7 @@ For each loaded atom, run Passes 1 and 2. Pass 3 runs only for `test-quality`; P
 
 Use **summary mode** unless the user asked for a detailed or comprehensive review — then use **full mode**.
 
-**Summary mode**: present the most important findings, grouped by severity (critical → warning → suggestion), one line each. Include every critical finding unless §3 sets a finding cap (the cap wins); do not enumerate every minor issue. Format:
+**Summary mode**: present the most important findings, grouped by severity (critical → warning → suggestion), one line each. Include every finding at the highest severity level unless §3 sets a finding cap (the cap wins); do not enumerate every minor issue. Format:
 
 ```
 [SEVERITY] file:line -- description (atom-name: check-name)
@@ -145,9 +147,9 @@ A finding borderline between two levels → note both interpretations inline, pe
 
 No findings (either mode) → state "No findings — passes [loaded atoms]." in place of the finding list or atom sections.
 
-End with one **"What's done well"** sentence about the delta — e.g., good naming, proper error handling, clean test structure, correct layer placement.
+Summary mode, and no findings in either mode → end with one **"What's done well"** sentence about the delta — e.g., good naming, proper error handling, clean test structure, correct layer placement.
 
-**Full mode**: every finding, grouped by atom, severity-ordered within each atom:
+**Full mode**: every finding, grouped by atom (Pass 4 and §7 findings in a final "Learnings and custom dimensions" group), severity-ordered within each group:
 
 ```
 ## Clean Code
@@ -171,6 +173,7 @@ After the atom sections, add:
 - Use the configured severity definitions in place of the levels above.
 - Per-atom overrides: promote an atom's findings below its minimum severity to that minimum; cap its findings above its maximum severity at that maximum.
 - §7 dimension findings use these severity levels.
+- The configured level names, in order, drive Step 4's ordering and grouping, the "highest severity level" rule, Pass 3's "should fix" level, Pass 4's lowest level, and Step 5's Result counts.
 
 **Config override (§3 Report Preferences)**:
 - **Default mode**: use the configured default (summary or full) in place of summary.
@@ -184,7 +187,7 @@ After the atom sections, add:
 
 After presenting the report:
 
-**Harvest learnings** — run `framework:learning-harvest` Harvest behavior. Session context: "review session — code quality assessment against atom standards". Propose cross-cutting patterns from this review — recurring quality anti-patterns, structural issues that keep appearing, reliability gaps — and hand each Pass 4 recurrence to the Harvest's dedup step (not the queue), so it appends `(recurred YYYY-MM-DD)` to the existing entry. The user confirms what enters the document. **STOP: complete this before logging the review.**
+**Harvest learnings** — run `framework:learning-harvest` Harvest behavior. Session context: "review session — code quality assessment against atom standards". Propose cross-cutting patterns from this review — recurring quality anti-patterns, structural issues that keep appearing, reliability gaps — and list each Pass 4 recurrence in the Harvest batch as a "recurred" candidate; the Harvest appends `(recurred YYYY-MM-DD)` to the existing entry only after the user accepts it. The user confirms what enters the document. **STOP: complete this before logging the review.**
 
 **Config override (§5 Insight Capture Preferences)**: pass the configured capture criteria (e.g., "always capture security findings") to the Harvest as additional guidance for proposing candidates.
 
@@ -198,7 +201,7 @@ After presenting the report:
 ## YYYY-MM-DD — [feature/scope name]
 - **Scope**: [file count], [layers touched]
 - **Atoms**: [atoms loaded for this review]
-- **Result**: [critical count] critical, [warning count] warning, [suggestion count] suggestion
+- **Result**: [count per severity level, e.g. 1 critical, 3 warning, 2 suggestion]
 - **Key findings**: [top 2-3 specific findings, one line — "none" when there are no findings]
 - **Strengths**: [one positive highlight]
 ```
