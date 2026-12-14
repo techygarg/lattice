@@ -36,10 +36,10 @@ Start from the failure, not from a proposed fix.
 - Gather the **observed behavior**, the **expected behavior**, the **reproduction path**, and any evidence: failing test, error message, stack trace, log excerpt, request payload, recent change.
 - Run `framework:learning-harvest` Load behavior. Focus hint: "bug investigation — focus: reliability, quality signals".
 - Run `framework:context-anchoring` Document Discovery to check for an existing context doc covering the affected feature/module:
-  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while diagnosing. An open investigation of this same bug is logged in it (`[Bug: …]` entries after the last `[Bug: closed]` or `[Bug: abandoned]`) → confirm with the user whether to resume it or start fresh. Start fresh → append `[Bug: abandoned]`. Resume →
+  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while diagnosing. An open investigation of this same bug is logged in it (`[Bug: …]` entries after the last `[Bug: closed]` or `[Bug: abandoned]`) → confirm with the user whether to resume it or start fresh. Start fresh → append `[Bug: abandoned]`. An open record for a *different* bug → tell the user and ask whether to close it with `[Bug: abandoned]` before this investigation starts, so two records are never open at once. Resume →
     1. Persistence is on (Step 2's Persistence check, rule 1).
-    2. List uncommitted changes and run the baseline tests recorded in `[Bug: test]`, if any. Changes the record does not account for → show them and ask whether to keep them as work in progress or leave them aside. **STOP:** Never revert anything on resume without the user's confirmation.
-    3. Continue at the first match, reading the latest tagged entries: `[Bug: test-bug]` or `[Bug: fix]` → Step 6; `[Bug: repair]` → Step 5; `[Bug: test]` → Step 4; `[Bug: contract]` with no later `[Bug: hypothesis-rejected]` → Step 3; otherwise → Step 2.
+    2. List uncommitted changes and run the baseline tests recorded in `[Bug: test]`, if any. Changes the record does not account for (the context doc itself and generated files such as caches and build output count as accounted for) → show them and ask whether to keep them as work in progress or leave them aside. **STOP:** Never revert anything on resume without the user's confirmation.
+    3. Read only this bug's record — entries from its latest `[Bug: contract]` (or `[Bug: test-bug]`) onward; entries before it belong to another bug or an earlier attempt. Continue at the step the **newest** tag in that record points to (Progress records table, Step 2); no such entry → Step 2.
   - **Not found** → Proceed from the bug report and the current code. Do not block diagnosis on a missing context doc.
 
 End the step by summarizing the bug in one sentence:
@@ -92,7 +92,20 @@ End the step with an explicit bug contract:
 2. Investigation is complex, involves multiple hypotheses, or is likely to span multiple sessions → ask whether the user wants to persist the diagnosis and repair decisions. Yes → propose creating a context doc; confirm the doc name per `framework:context-anchoring`, then use it as the source of truth.
 3. Otherwise (the user declines, or the bug is narrow and local) → non-persistent mode. The repair workflow still applies; decisions remain in-session.
 
-Persistence on → Enrich now with a `[Bug: contract]` Decisions Log entry (skip it on the test-bug path): the bug summary, C / P / Preserved, and the stated hypothesis. Record each later milestone the same way, putting names and files in the entry text (Key Files dedup can hide a path that is already listed): `[Bug: test]` after Step 3 (the regression test and the Phase B baseline tests), `[Bug: repair]` after Step 4, `[Bug: fix]` after Step 5 (changed files); on the test-bug path, `[Bug: test-bug]` (the corrected test and its evidence). Step 7 closes the record.
+Persistence on → record progress with `framework:context-anchoring` Enrich, starting now. Each record is one Decisions Log row: **Decision** = the tag, then the facts with every test and file name written out (Key Files dedup can hide a path that is already listed); **Reasoning** = why; **Alternatives Considered** = what was rejected, or `—`.
+
+**Progress records**
+
+| Tag | Written | Facts in the entry | Resume at |
+|---|---|---|---|
+| `[Bug: contract]` | end of Step 2 (not on the test-bug path) | bug summary, C / P / Preserved, stated hypothesis | Step 3 |
+| `[Bug: hypothesis-rejected]` | Step 3, Phase A turned out green | rejected and corrected hypothesis | Step 2 |
+| `[Bug: test]` | end of Step 3 | regression test, Phase B baseline tests, their files | Step 4 |
+| `[Bug: repair]` | end of Step 4 | chosen repair and why | Step 5 |
+| `[Bug: fix]` | end of Step 5 | changed files | Step 6 |
+| `[Bug: test-bug]` | test-bug path (Step 2) | corrected test and its evidence | Step 6 |
+| `[Bug: closed]` | Step 7, or an early exit in Step 2 | outcome | — (record finished) |
+| `[Bug: abandoned]` | user starts fresh (Step 1) | — | — (record finished) |
 
 ### Step 3: Add Regression Protection First
 
@@ -187,7 +200,7 @@ If a context doc is active (persistence on in Step 2), use `framework:context-an
 - Root cause: what actually failed, and where.
 - Repair decision: why this fix was chosen over the alternatives.
 - Protection added: the regression test or executable reproducer now guarding the behavior.
-- Key files changed: path + role in the doc's Key Files table (skip a path already listed).
+- Key files changed: path + role in the doc's Key Files table (add the `| Path | Role |` header if the section has none; skip a path already listed).
 - End with a `[Bug: closed]` entry.
 
 No context doc exists and the fix exposed a non-trivial design or domain lesson → suggest creating one so the lesson survives the session.

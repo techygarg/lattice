@@ -220,6 +220,8 @@ Investigate, reproduce, and safely fix a bug with regression protection. Starts 
 - Smallest failing test that captures the bug — this is the workflow's primary differentiator
 - Minimal safe fix without architectural backsliding
 - Verification: regression test green, preservation baseline intact, no side effects
+- Exits cleanly when the test (not the code) is wrong, when nothing reproduces, or when the behavior is intended
+- Resumable: with a context doc, records progress as tagged `[Bug: …]` entries and resumes an interrupted investigation at the next step
 - Recommends `/review` for larger fixes
 
 ### refactor-safely
@@ -234,6 +236,7 @@ Restructure existing code without changing observable behavior. Starts from stru
 - For significant refactors, uses design-first selectively at Levels 2-4
 - Refactors in small green steps: each slice keeps characterization tests passing
 - Deviation rule: pause immediately if approved plan becomes unsafe
+- Resumable: with a context doc, records the plan, tests, strategy and each accepted slice as tagged `[Refactor: …]` entries and resumes at the next slice
 - Recommends `/review` for broad refactors
 
 ### architecture-compass
@@ -316,7 +319,7 @@ Feature work starts from requirements and produces an approved blueprint before 
 
 Each stage both consumes and produces artifacts in `.lattice/` -- the pipeline is the engine that grows the living context layer. Context anchoring ties the stages together: the context document created during design carries the approved blueprint into implementation, captures approved refactor plans and bug root causes, informs review, and restores full context in any future session.
 
-The context document lifecycle is: **Create** (new feature) → **Load** (resume work) → **Enrich** (capture decisions). All three behaviors require the user's confirmation -- the AI proposes, the user disposes. `design-blueprint` and `code-forge` count the user's request (and, in `design-blueprint`, each design gate) as that confirmation, so they load an exact-match document, and write what was just approved, without asking again.
+The context document lifecycle is: **Create** (new feature) → **Load** (resume work) → **Enrich** (capture decisions). All three behaviors require the user's confirmation -- the AI proposes, the user disposes. `design-blueprint`, `code-forge`, `bug-fix` and `refactor-safely` count the user's request (and, in `design-blueprint`, each design gate) as that confirmation, so they load an exact-match document, and write what was just approved or done, without asking again. `bug-fix` and `refactor-safely` say what they recorded, and stop writing to the document if the user asks.
 
 ## The `.lattice/` Folder
 

@@ -63,6 +63,19 @@ End the step by summarizing the intent in one sentence:
 2. Refactor is substantial, risky, or likely to span multiple sessions → ask whether the user wants to persist the approved plan and progress. Yes → propose creating a context doc; confirm the doc name per `framework:context-anchoring`, then use it as the source of truth.
 3. Otherwise (the user declines, or the refactor is small and local) → non-persistent mode. Approval gates still apply; the plan simply stays in-session.
 
+Persistence on → record progress with `framework:context-anchoring` Enrich. Each record is one Decisions Log row: **Decision** = the tag, then the facts with every test and file name written out (Key Files dedup can hide a path that is already listed); **Reasoning** = why; **Alternatives Considered** = what was rejected, or `—`.
+
+**Progress records**
+
+| Tag | Written | Facts in the entry |
+|---|---|---|
+| `[Refactor: plan]` | Step 3, on approval (a revisited plan supersedes the earlier one) | preservation boundaries, target structure, numbered movement plan, out-of-scope items |
+| `[Refactor: tests]` | Step 4, when its gate passes | characterization tests and their files; any accepted unverified safety net |
+| `[Refactor: strategy]` | Step 5 | strategy and pacing |
+| `[Refactor: slice N]` | Step 6, when the slice is accepted | movement-plan item delivered, changed files |
+| `[Refactor: slice N reverted]` | a recorded slice is reverted | what was reverted |
+| `[Refactor: closed]` | Step 8 | — |
+
 ### Step 2: Define Preservation Boundaries
 
 Refactoring changes structure, **not behavior**. Make the preservation contract explicit before proposing any structural edits.

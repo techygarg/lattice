@@ -53,7 +53,7 @@ Determine the delta — the code under review — using the first rule that matc
 2. **The user names a commit, branch, or range** → that diff (e.g., `git diff <base>...<branch>`).
 3. **The user names files** → those files, reviewed in full.
 4. **The user names a feature or module** → identify its files in the codebase; review those files in full.
-5. **Nothing named, in a git repository** → uncommitted changes: `git diff HEAD` (staged and unstaged) plus untracked files from `git ls-files --others --exclude-standard`, excluding `.lattice/` (Lattice's own documents, including this review's log). None → the current branch against the default branch (`git diff <default-branch>...HEAD`); resolve the default branch from `git symbolic-ref refs/remotes/origin/HEAD`, else `main`, else `master`, else ask.
+5. **Nothing named, in a git repository** → uncommitted changes: `git diff HEAD` (staged and unstaged) plus untracked files from `git ls-files --others --exclude-standard`, excluding `.lattice/` from both the diff and the untracked files (e.g. pathspec `':!.lattice'`; Lattice's own documents, including context docs and this review's log). None → the current branch against the default branch (`git diff <default-branch>...HEAD`); resolve the default branch from `git symbolic-ref refs/remotes/origin/HEAD`, else `main`, else `master`, else ask.
 6. **Nothing named, not a git repository** → ask which files to review.
 
 Files reviewed in full (rules 3–4) count as changed in their entirety: every behavior in them is "added or changed" for the classification and passes below.
@@ -88,7 +88,7 @@ Classify the delta:
 | Delta touches trust boundaries (HTTP handlers, auth, DB queries, external APIs, secrets, config) | `framework:secure-coding` |
 | Delta includes test files, or adds or changes production behavior | `framework:test-quality` |
 
-Load each atom through its own Config Resolution, so the team's standards doc (overlay or override) and language idioms set the thresholds and rules the review applies. Run the atoms independently — each against the parts of the delta relevant to it. Step 4 merges their findings.
+Load each atom through its own Config Resolution, so the team's standards doc (overlay or override) and language idioms set the thresholds and rules the review applies. Run the atoms independently — each against the parts of the delta relevant to it. Step 4 merges their findings; one defect that fails several checks is one finding that cites every check it fails.
 
 **Config override (§1 Atom Loading Policy)** — a conditional-loading table in §1 replaces the table above; a §1 without one keeps it. In overlay mode, a §1 table whose test-quality row is exactly "Delta includes test files" differs from the current default → apply it as written, and mention once in the report that the current default also loads test-quality for production changes and that `/refiners-update` can adopt it. Then apply:
 - **Always-load additions**: load the listed atoms on every review (e.g., `secure-coding`). **STOP:** `clean-code` and `knowledge-priming` stay always-loaded regardless of config.
@@ -140,7 +140,7 @@ A finding borderline between two levels → note both interpretations inline, pe
 
 No findings (either mode) → state "No findings — passes [loaded atoms]." in place of the finding list or atom sections.
 
-Summary mode, and no findings in either mode → end with one **"What's done well"** sentence about the delta — e.g., good naming, proper error handling, clean test structure, correct layer placement.
+Summary mode — and either mode when there are no findings — ends with one **"What's done well"** sentence about the delta (full mode with findings uses the 2-3 observations below) — e.g., good naming, proper error handling, clean test structure, correct layer placement.
 
 **Full mode**: every finding, grouped by atom (Pass 4 and §7 findings in a final "Learnings and custom dimensions" group), severity-ordered within each group:
 

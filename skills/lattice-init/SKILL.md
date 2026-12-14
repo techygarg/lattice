@@ -87,7 +87,7 @@ Running mode: **[customized -- standards docs active below / built-in defaults -
 
 **STOP (fresh install): if no `.lattice/` state exists at all AND no legacy requirements layout was detected** — create the minimal `.lattice/config.yaml` shown in Step 3, tell the user: "Lattice is ready. It runs on built-in defaults with full functionality. Refiner interviews that pin your team's conventions are optional — ask for them anytime." Skip to Step 4. Do not present the customization menu unprompted.
 
-**STOP: If `.lattice/config.yaml` exists AND none of Step 3's items 1–7 or 9 applies (no upgrade, no missing standard whose condition holds):** Tell user "Lattice fully configured." Skip to Step 4.
+**STOP: If `.lattice/config.yaml` exists AND none of Step 3's items 1–5 applies (no upgrade, no missing core standard whose condition holds — items 6–9 are optional extras):** Tell user "Lattice fully configured." Skip to Step 4.
 
 **STOP:** if a legacy requirements layout was detected, do not skip on that basis alone — present it as a gap in Step 3 even when everything else is fully configured.
 
