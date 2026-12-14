@@ -1,6 +1,6 @@
 ---
 name: knowledge-priming
-description: "Load project-specific context -- tech stack, architecture overview, directory layout, trusted sources, and conventions -- so that all skills operate with awareness of what this project actually is. Use when a knowledge base document exists, or when the user asks about the project's tech stack, architecture, conventions, framework, directory layout, or says 'tell me about this project', 'what are we using?', 'what's our stack?', or 'what framework is this?'. Use the knowledge-priming-refiner to create a knowledge base document."
+description: "Load the project knowledge base (tech stack, architecture, directory layout, trusted sources, conventions) so every skill works from the real project. Use when a knowledge base exists or the user asks about the project's tech stack, architecture, conventions, framework or directory layout, e.g. 'tell me about this project', 'what are we using?', 'what's our stack?', or 'what framework is this?'."
 ---
 
 # Knowledge Priming

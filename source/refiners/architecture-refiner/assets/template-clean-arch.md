@@ -330,9 +330,9 @@ interface OrderRepository
 
 // infrastructure/repositories/ -- implementation
 class PostgresOrderRepository implements OrderRepository
-  save(order: Order):
+  save(order: Order):                      // one write path for new and changed aggregates
     dao = OrderDAO.fromDomain(order)
-    db.insert("orders", dao)
+    db.upsert("orders", dao)               // insert-or-update by id -- a plain insert breaks update commands
 
   findById(id: OrderId): Order or null
     dao = db.findOne("orders", { id: id.value })
@@ -340,11 +340,12 @@ class PostgresOrderRepository implements OrderRepository
 
 // services/ -- orchestration
 class OrderService
-  constructor(orderRepo: OrderRepository)
+  constructor(orderRepo: OrderRepository, eventPublisher: EventPublisher)
 
   createOrder(command: CreateOrderCommand): OrderId
-    order = Order.create(command.items, command.customerId)
+    order = Order.create(command.customerId, command.items)
     orderRepo.save(order)
+    eventPublisher.publishAll(order.pullDomainEvents())
     return order.id
 ```
 
@@ -422,7 +423,7 @@ class UserResponse
 | **Domain involvement** | Full -- invariants enforced | None -- data flows DB → response DTO |
 | **Mapping** | Domain ↔ DAO (bidirectional) | DAO → Response DTO (one-directional, done in service) |
 
-### 4.4 When a Read Needs Domain
+### 4.4 When Read Needs Domain
 
 Rarely, a read requires domain logic -- e.g., access control depending on domain state. In these cases, use the command flow structure even though no state changes. The domain involvement is justified by the business rule.
 
@@ -476,20 +477,22 @@ class Order
     taxRate = dbClient.findConfig("tax_rate")   // I/O inside domain — violation
     // ...
 
-// GOOD: Domain defines interface, receives data
-interface TaxRateProvider
+// GOOD: Domain receives data as a value; the application service fetches it
+// services/ -- an application-layer lookup port (not a Provider: it returns a value, not DAOs, and serves a command); never in the domain
+interface TaxRateLookup
   getCurrentRate(region: Region): TaxRate
 
+// domain/entities/ -- no imports from outer layers
 class Order
   calculateTotal(taxRate: TaxRate): Money
     // pure business logic, no I/O
 
 class OrderService
-  constructor(taxRates: TaxRateProvider, orders: OrderRepository)
+  constructor(taxRates: TaxRateLookup, orderRepo: OrderRepository)
 
   createOrder(command: CreateOrderCommand):
     rate = taxRates.getCurrentRate(command.region)
-    order = Order.create(command.items)
+    order = Order.create(command.customerId, command.items)
     total = order.calculateTotal(rate)
     // ...
 ```

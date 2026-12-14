@@ -220,6 +220,8 @@ Investigate, reproduce, and safely fix a bug with regression protection. Starts 
 - Smallest failing test that captures the bug — this is the workflow's primary differentiator
 - Minimal safe fix without architectural backsliding
 - Verification: regression test green, preservation baseline intact, no side effects
+- Exits cleanly when the test (not the code) is wrong, when nothing reproduces, or when the behavior is intended
+- Resumable: with a context doc, records progress as tagged `[Bug: …]` entries and resumes an interrupted investigation at the next step
 - Recommends `/review` for larger fixes
 
 ### refactor-safely
@@ -234,6 +236,7 @@ Restructure existing code without changing observable behavior. Starts from stru
 - For significant refactors, uses design-first selectively at Levels 2-4
 - Refactors in small green steps: each slice keeps characterization tests passing
 - Deviation rule: pause immediately if approved plan becomes unsafe
+- Resumable: with a context doc, records the plan, tests, strategy and each accepted slice as tagged `[Refactor: …]` entries and resumes at the next slice
 - Recommends `/review` for broad refactors
 
 ### architecture-compass
@@ -245,13 +248,13 @@ Architectural thinking partner for existing repositories. Orients by agreeing cu
 **Scoped to one repository, module, or folder.**
 
 **Workflow**:
-1. Load or resume from existing `.lattice/insights/architecture.md`
+1. Settle the scope; load or resume its insights document (`.lattice/insights/architecture.md` for the whole repo, `architecture-{scope-slug}.md` for a service, module or folder)
 2. Silent codebase scan (15-25 targeted reads, archaeology pass)
 3. Four-act interview: Burning Platform, History, Vision, Guardrails
 4. Current architecture agreement (Mermaid diagram, explicit confirmation gate)
 5. Recommended direction (minimum viable, explicit confirmation gate, valid stopping point)
 6. Gap assessment and 2-3 first moves with success criteria
-7. Write `.lattice/insights/architecture.md`
+7. Finalize the insights document (each section is written as it is gathered or agreed)
 
 ### review
 
@@ -316,7 +319,7 @@ Feature work starts from requirements and produces an approved blueprint before 
 
 Each stage both consumes and produces artifacts in `.lattice/` -- the pipeline is the engine that grows the living context layer. Context anchoring ties the stages together: the context document created during design carries the approved blueprint into implementation, captures approved refactor plans and bug root causes, informs review, and restores full context in any future session.
 
-The context document lifecycle is: **Create** (new feature) → **Load** (resume work) → **Enrich** (capture decisions). All three behaviors require the user's confirmation -- the AI proposes, the user disposes. `design-blueprint` and `code-forge` count the user's request (and, in `design-blueprint`, each design gate) as that confirmation, so they load an exact-match document, and write what was just approved, without asking again.
+The context document lifecycle is: **Create** (new feature) → **Load** (resume work) → **Enrich** (capture decisions). All three behaviors require the user's confirmation -- the AI proposes, the user disposes. `design-blueprint`, `code-forge`, `bug-fix` and `refactor-safely` count the user's request (and, in `design-blueprint`, each design gate) as that confirmation, so they load an exact-match document, and write what was just approved or done, without asking again. `bug-fix` and `refactor-safely` say what they recorded, and stop writing to the document if the user asks.
 
 ## The `.lattice/` Folder
 
@@ -362,7 +365,7 @@ The `.lattice/` folder is the living context layer described earlier -- the proj
 | `context/` | Per-feature living documents managed by context-anchoring | Per feature — created when feature starts, enriched during design and implementation |
 | `learnings/` | Operational learnings managed by `learning-harvest` atom — accumulated patterns from design, implementation, review, and repair sessions. Loaded at session start, harvested at session end. | Append-only with self-regulating tightening — atom proposes consolidation when document grows dense |
 | `reviews/` | Review log entries for project health visibility | Rolling window — capped at ~20 entries, older entries summarized |
-| `insights/` | Architectural insights document produced by architecture-compass | One per project — updated as direction evolves |
+| `insights/` | Architectural insights document produced by architecture-compass | One per assessed scope (`architecture.md` for the whole repository, `architecture-{scope-slug}.md` per service, module or folder) — updated as direction evolves |
 
 ### Convention
 

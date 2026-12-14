@@ -1,6 +1,6 @@
 ---
 name: refactor-safely
-description: "Restructure existing code safely without changing externally observable behavior. Composes context, design, architecture, code quality, and testing guardrails into a characterization-first refactoring workflow. Use when the user says 'refactor this', 'clean this up', 'untangle this module', 'move this to the right layer', 'simplify this code', or 'improve this structure'."
+description: "Restructure code without changing observable behavior: agree the plan, lock behavior with characterization tests, refactor in small green steps. Use when the user says 'refactor this', 'clean this up', 'untangle this module', 'move this to the right layer', 'simplify this code', or 'improve this structure'."
 ---
 # Refactor Safely
 
@@ -19,6 +19,12 @@ Load these skills based on refactor scope (see Steps 3, 5, 6 for conditional use
 9. `framework:domain-driven-design` -- Aggregate boundaries and domain behavior. (conditional: domain rules move or sharpen in Step 6)
 10. `framework:secure-coding` -- Trust bounds, authorization, sensitive data handling. (conditional: security-sensitive code touched in Step 6)
 
+**Where this workflow overrides its atoms** — on these points the text here wins over the atom's own wording:
+
+- **Confirmations** (context-anchoring): Load an exact match for the feature the user named without asking. With persistence on, write Enrich entries without a separate confirmation — the plan approval in Step 3 is the confirmation for the plan — and say what was recorded.
+- **Status** (context-anchoring): never change a loaded doc's `status`; a doc created here stays `draft`.
+- **Learnings queue** (learning-harvest): do not surface the queue mid-refactor — the Step 8 Harvest takes it.
+
 <!-- include: additional-instructions -->
 
 ## Workflow
@@ -32,7 +38,10 @@ Start from the current pain, not from a preferred abstraction.
 - Clarify what the user expects to improve: simpler structure, correct layer placement, smaller units, clearer domain behavior, easier testing, or safer extension points.
 - Run `framework:learning-harvest` Load behavior. Focus hint: "refactoring session — focus: structural health, quality signals".
 - Run `framework:context-anchoring` Document Discovery to check for an existing context doc covering the affected feature/module:
-  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while planning the refactor. The doc already contains an approved refactor plan (preservation boundaries + target structure) → confirm it still matches the user's intent, then resume at Step 4 unless the user wants to revisit the plan first.
+  - **Found** → Load behavior. Honor every logged decision and constraint as an active commitment while planning the refactor. The doc already contains an approved refactor plan (a `[Refactor: plan]` entry with no later `[Refactor: closed]`) → confirm it still matches the user's intent (the user wants to revisit it → Step 2). Then:
+    1. Persistence is on (Persistence check, rule 1).
+    2. Run the characterization tests recorded in `[Refactor: tests]`, and list changes made since the latest `[Refactor: …]` entry — uncommitted changes and later commits. Red, or changes the record does not account for → show them and ask whether to complete them as the in-progress slice, revert them, or leave them aside as unrelated. **STOP:** Never revert on resume without the user's confirmation, and never revert changes belonging to recorded slices or the characterization tests.
+    3. Read only entries after the latest `[Refactor: plan]` (earlier ones belong to a closed or superseded plan); a slice with a later `[Refactor: slice N reverted]` entry counts as not delivered. Continue at the first match: every movement-plan item has a delivered `[Refactor: slice …]` entry → Step 7; a `[Refactor: strategy]` entry → Step 6 at the first plan item without a delivered slice entry; a `[Refactor: tests]` entry → Step 5; otherwise → Step 4.
   - **Not found** → Proceed from the conversation and the current code. Do not block planning on a missing context doc.
 
 End the step by summarizing the intent in one sentence:
@@ -41,12 +50,24 @@ End the step by summarizing the intent in one sentence:
 
 **STOP:** If you cannot state both the improvement target and the preservation target that clearly, continue clarifying with the user before planning any changes.
 
-**Persistence check**:
+**Persistence check** (first match wins):
 
-- Refactor is substantial, risky, or likely to span multiple sessions → ask whether the user wants to persist an approved plan.
-- A relevant context doc already exists and the user wants persistence → use it and update it.
-- No relevant doc exists and the user wants persistence → propose creating one; confirm the doc name per `framework:context-anchoring`, then use it as the source of truth for the approved plan.
-- The user declines persistence, or the refactor is small and local → continue in non-persistent mode. Approval gates still apply; the plan simply stays in-session.
+1. A relevant context doc was loaded above and the user has not asked to leave it unwritten → persistence is on; record into that doc.
+2. Refactor is substantial, risky, or likely to span multiple sessions → ask whether the user wants to persist the approved plan and progress. Yes → propose creating a context doc; confirm the doc name per `framework:context-anchoring`, then use it as the source of truth.
+3. Otherwise (the user declines, or the refactor is small and local) → non-persistent mode. Approval gates still apply; the plan simply stays in-session.
+
+Persistence on → record progress with `framework:context-anchoring` Enrich. Each record is one Decisions Log row: **Decision** = the tag, then the facts with every test and file name written out (Key Files dedup can hide a path that is already listed); **Reasoning** = why; **Alternatives Considered** = what was rejected, or `—`.
+
+**Progress records**
+
+| Tag | Written | Facts in the entry |
+|---|---|---|
+| `[Refactor: plan]` | Step 3, on approval (a revisited plan supersedes the earlier one) | preservation boundaries, target structure, numbered movement plan, out-of-scope items |
+| `[Refactor: tests]` | Step 4, when its gate passes | characterization tests and their files; any accepted unverified safety net |
+| `[Refactor: strategy]` | Step 5 | strategy and pacing |
+| `[Refactor: slice N]` | Step 6, when the slice is accepted | movement-plan item delivered, changed files |
+| `[Refactor: slice N reverted]` | a recorded slice is reverted | what was reverted |
+| `[Refactor: closed]` | Step 8 | — |
 
 ### Step 2: Define Preservation Boundaries
 
@@ -97,7 +118,7 @@ End the step with an explicit gate:
 
 **STOP:** Do not write any refactoring code until the user explicitly approves this plan.
 
-If persistence is enabled, use `framework:context-anchoring` Enrich to capture the approved preservation boundaries, target structure, movement plan, and out-of-scope items. **STOP:** When persistence is enabled, do not proceed to Step 4 until the approved plan is written.
+Persistence on → use `framework:context-anchoring` Enrich to record a `[Refactor: plan]` entry: the approved preservation boundaries, target structure, numbered movement plan, and out-of-scope items. A revisited plan → record it as superseding the earlier plan entry. **STOP:** With persistence on, do not proceed to Step 4 until the approved plan is written.
 
 ### Step 4: Add Characterization Protection First
 
@@ -123,6 +144,8 @@ End the step with an explicit gate:
 
 **STOP:** Do not proceed to strategy selection until the safety net is verified green — or the user has explicitly accepted an unverified safety net per the stopping rule above.
 
+Persistence on → once the gate passes, record a `[Refactor: tests]` entry naming the characterization tests and their files in the entry text (Key Files dedup can hide an already-listed path), plus any accepted unverified safety net.
+
 ### Step 5: Choose Refactor Strategy and Pacing
 
 With the high-level plan approved and the safety net green, choose the implementation approach.
@@ -143,6 +166,8 @@ Ask the user to choose a pacing mode:
 
 Default to **slice-by-slice** when the user expresses no preference.
 
+Persistence on → record a `[Refactor: strategy]` entry with the chosen strategy and pacing.
+
 ### Step 6: Refactor in Small Green Steps
 
 Implement only within the approved preservation boundaries and the approved target structure.
@@ -151,11 +176,12 @@ For each slice:
 
 1. Make one structural improvement from the approved plan.
 2. Re-run the relevant characterization tests.
-   - Any characterization test goes red → **stop immediately**. Do not start the next slice. Fix the regression or revert the slice before continuing.
+   - Any characterization test goes red → **STOP:** do not start the next slice. Fix the regression within the slice; if that requires changing preserved behavior, apply the Deviation rule, then revert only this slice's own edits — never restore whole files that held uncommitted changes from before the slice.
 3. Apply the applicable atom Self-Validation Checklists.
 4. Run the applicable Active Anti-Pattern Scans.
 5. Fix violations before presenting the slice.
 6. Collect judgment calls for the slice via `framework:collaborative-judgment` and surface them before presenting the slice's code. Do not interrupt mid-slice unless the approved plan becomes unsafe or invalid.
+7. Persistence on → record a `[Refactor: slice N]` entry (the movement-plan item it delivered and its changed files, in the entry text) once the slice is accepted: slice-by-slice → when the user accepts it; layer-by-layer → one entry per slice when the user accepts the layer; full autonomy → when its checks pass. A recorded slice later reverted → append `[Refactor: slice N reverted]`.
 
 Always apply:
 
@@ -200,7 +226,7 @@ When reporting completion, be explicit about both sides:
 
 ### Step 8: Capture Decisions and Remaining Debt
 
-Use `framework:context-anchoring` Enrich to preserve the important parts of the refactor:
+If a context doc is active (persistence on in Step 1), use `framework:context-anchoring` Enrich to complete the record — add whatever below is not yet in it. In non-persistent mode, skip to the harvest below:
 
 - Refactor scope: what area changed.
 - Preservation boundaries: what was explicitly kept stable.
@@ -208,6 +234,7 @@ Use `framework:context-anchoring` Enrich to preserve the important parts of the 
 - Strategy chosen: why this migration path was selected over the alternatives.
 - Key files changed: path + role in the doc's Key Files table (skip a path already listed).
 - Deferred debt: what remains and why it was intentionally left for later.
+- End with a `[Refactor: closed]` entry.
 
 No context doc exists and the refactor involved non-trivial structural reasoning → suggest creating one so the decisions are not lost across sessions.
 

@@ -88,6 +88,7 @@ class Account
 
   withdraw(amount):
     guard status is ACTIVE
+    guard amount.isPositive()      // a negative withdrawal would silently credit the account
     guard balance >= amount
     balance = balance.subtract(amount)
     raise FundsWithdrawn(id, amount, balance)
@@ -253,8 +254,8 @@ Repository implementations rebuild aggregates from stored data — bypass creati
 
 ```
 class Order
-  static reconstitute(id, customerId, status, lineItems, createdAt): Order
-    return new Order(id, customerId, status, lineItems, createdAt)
+  static reconstitute(id, customerId, status, lineItems): Order
+    return new Order(id, customerId, status, lineItems)
 ```
 
 ---
@@ -290,6 +291,7 @@ class Course                        // Enrollment aggregate
   enrollments: List<Enrollment>
   enroll(studentId):
     guard enrollments.count < maxEnrollment
+    enrollments.add(new Enrollment(studentId))
     raise StudentEnrolled(id, studentId)
 
 class CourseGradebook               // Grading aggregate

@@ -1,6 +1,6 @@
 ---
 name: review-refiner
-description: "Facilitate a structured conversation to customize how the review molecule works -- atom loading rules, severity classification, report format, scope rules, insight capture, and health logging. Produces a formal review-standards.md document that the review molecule will use as its process configuration. Use when the user says 'customize review', 'configure review', 'review preferences', 'review settings', 'change review process', or 'set up review'."
+description: "Interview to customize the review process (review-standards.md): atom loading, severity, report format, scope rules, logging. Use when the user says 'customize review', 'configure review', 'review preferences', 'review settings', 'change review process', or 'set up review'."
 ---
 
 # Review Refiner
@@ -175,7 +175,7 @@ For each of the 7 default sections:
 
 ### For both modes
 
-Strip all `<!-- INTERVIEW GUIDANCE: -->` comments from the output. The final document is a clean specification.
+Strip all `<!-- INTERVIEW GUIDANCE: -->` comments from the output, and every block marked "not active by default" (example customizations, example dimensions) unless the user adopted it — the review applies every list and dimension in the document literally. The final document is a clean specification.
 
 **Determine output path:**
 1. If `.lattice/config.yaml` exists and has `paths.review_standards`, use that path.
@@ -213,7 +213,7 @@ Before writing the final document, verify:
 
 ### Override mode checks
 
-- [ ] Every section from the template is present (§1 through §7, plus any new sections)
+- [ ] Every section from the template is present (§1 through §6; §7 only when the user defined at least one dimension; plus any new sections)
 - [ ] Severity levels are consistent throughout all sections
 - [ ] Per-atom overrides reference valid atom names
 - [ ] Custom dimensions use severity levels defined in §2

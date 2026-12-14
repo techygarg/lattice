@@ -1,6 +1,6 @@
 # Secure Coding: Default Principles
 
-Custom `.lattice/secure-coding.md` (via `.lattice/config.yaml`) overrides this.
+Embedded defaults. A project document at `paths.secure_coding` customizes them per SKILL.md Config Resolution — overlay (the default) replaces matching sections; override replaces this file.
 
 ## Table of Contents
 
@@ -133,6 +133,7 @@ function setCallbackUrl(url):
   if parsed.host in BLOCKED_HOSTS or isPrivateIp(parsed.host):
     throw ValidationError("URL points to a restricted destination")
   this.callbackUrl = parsed.toString()  // normalized
+  // Store-time checks are not enough: DNS can change later -- re-check at fetch time (see §7 SSRF Prevention)
 ```
 
 **File path validation:**
@@ -143,8 +144,9 @@ function readFile(userPath):
 
 // GOOD: Canonicalize and validate against allowlist
 function readFile(userPath):
-  canonicalPath = fs.realpath(UPLOAD_DIR + "/" + userPath)
-  if not canonicalPath.startsWith(UPLOAD_DIR):
+  baseDir = fs.realpath(UPLOAD_DIR)                    // canonicalize the base too -- it may itself be a symlink
+  canonicalPath = fs.realpath(baseDir + "/" + userPath)
+  if not canonicalPath.startsWith(baseDir + "/"):      // trailing "/" -- otherwise "/uploads-evil" passes
     throw SecurityError("Path traversal detected")
   return fs.read(canonicalPath)
 ```
@@ -454,7 +456,7 @@ function serveFile(filename):
 
 // FIXED: Canonicalize and validate
 function serveFile(filename):
-  basePath = "/var/uploads"
+  basePath = realpath("/var/uploads")    // canonical base -- e.g. /var is a symlink on macOS
   requestedPath = realpath(basePath + "/" + filename)
   if not requestedPath.startsWith(basePath + "/"):
     throw SecurityError("Access denied: path traversal attempt")
@@ -471,14 +473,21 @@ function fetchWebhook(url):
 
 // FIXED: Validate URL scheme and destination
 ALLOWED_SCHEMES = {"https"}
-BLOCKED_IP_RANGES = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16"]
+BLOCKED_IP_RANGES = ["127.0.0.0/8", "0.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+                     "169.254.0.0/16", "100.64.0.0/10", "::/128", "::1/128", "::ffff:0:0/96",
+                     "fc00::/7", "fe80::/10"]
+// Normalize IPv4-mapped IPv6 (::ffff:a.b.c.d) to IPv4 so the IPv4 ranges apply; ::ffff:0:0/96 is a backstop.
+// A library "is global unicast" check is safer than any hand-kept list (NAT64, 6to4 and reserved ranges also exist).
 
 function fetchWebhook(url):
   parsed = parseUrl(url)
   if parsed.scheme not in ALLOWED_SCHEMES:
     throw SecurityError("Only HTTPS URLs are allowed")
-  resolvedIp = dns.resolve(parsed.host)
-  if isInRange(resolvedIp, BLOCKED_IP_RANGES):
+  resolvedIps = dns.resolveAll(parsed.host)
+  if any(isInRange(normalizeMapped(ip), BLOCKED_IP_RANGES) for ip in resolvedIps):
     throw SecurityError("URL resolves to a blocked IP range")
-  return httpClient.get(url)
+  // Connect to the address you checked -- fetching by hostname re-resolves it,
+  // and DNS rebinding can then return an internal IP. Keep the hostname for TLS/Host.
+  // Disable redirects -- a redirect can point at a blocked address after the check.
+  return httpClient.get(url, connectTo = resolvedIps[0], followRedirects = false)
 ```

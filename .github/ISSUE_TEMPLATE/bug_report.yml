@@ -24,6 +24,7 @@ body:
         - context-anchoring (atom)
         - collaborative-judgment (atom)
         - requirement-quality (atom)
+        - learning-harvest (atom)
         - lattice-init (molecule)
         - refiners-update (molecule)
         - design-blueprint (molecule)

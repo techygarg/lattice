@@ -46,7 +46,7 @@ If the loaded document has no Anti-Patterns section, surface this warning:
 
 ## Ambiguity Signals
 
-If the loaded document has an **Ambiguity Signals** section (§8), read it before generating code. When you encounter a described scenario during generation, present options and reasoning using `framework:collaborative-judgment` rather than silently choosing.
+If the loaded document has an **Ambiguity Signals** section (§8), read it before generating code. When you encounter a described scenario during generation, flag it — present options and reasoning rather than silently choosing; if `framework:collaborative-judgment` is loaded, use its presentation format.
 
 If the loaded document has no Ambiguity Signals section, use judgment -- when a component could reasonably live in two different layers per the document's rules, or a flow could follow multiple valid patterns, surface it as a judgment call.
 

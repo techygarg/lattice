@@ -1,6 +1,6 @@
 ---
 name: requirement-quality
-description: "Apply requirement quality principles when generating or validating feature specifications. Enforces feature completeness, scenario structure, AC verifiability, and feature independence. Use when writing feature specs, validating existing requirements, or when the user mentions 'validate this spec', 'check this feature', 'requirement quality', 'is this spec complete', or 'requirement-quality'. This skill governs the craft of writing individual feature specifications — not technical design (see design-blueprint), not implementation (see code-forge)."
+description: "Enforce feature-spec quality when writing or validating requirements: completeness, scenario structure, verifiable ACs, feature independence. Use when writing feature specs, validating existing requirements, or when the user mentions 'validate this spec', 'check this feature', 'requirement quality', 'is this spec complete', or 'requirement-quality'."
 ---
 
 # Requirement Quality
@@ -35,7 +35,7 @@ Custom standards produced by `requirement-forge-refiner` → consumed by this at
 6. **AC FORMAT**: Each AC follows the agreed format (default: Given/When/Then)? Each has a clear pass/fail condition — a tester can write an automated check without asking a clarifying question?
 7. **FAILURE COVERAGE**: At least one scenario covers a failure, error, or edge case?
 8. **SCENARIO COUNT**: Feature has no more than the agreed max (default: 5) scenarios? If at or over → challenge whether this is one feature or two.
-9. **AC COUNT**: Each scenario has no more than the agreed max (default: 6) ACs? If at or over → challenge whether this scenario is too broad.
+9. **AC COUNT**: Each scenario has no more than the agreed max (default: 6) ACs? If over → challenge whether this scenario is too broad.
 10. **INDEPENDENCE**: Feature is self-contained — no unresolved external unknowns required before design-blueprint can begin? Any unresolved Open Questions affecting scope, behavior, or ACs are blockers unless each is marked non-blocking with a stated reason.
 11. **COHERENCE**: All scenarios address the same user need in the Problem Statement? If a scenario serves a different need, it belongs in a separate feature.
 

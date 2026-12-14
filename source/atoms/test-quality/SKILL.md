@@ -1,6 +1,6 @@
 ---
 name: test-quality
-description: "Apply test quality principles when generating or reviewing test code. Enforces Arrange-Act-Assert structure, one behavior per test, assertion quality, test isolation, meaningful naming, and test data management. Use when writing tests, reviewing test code, or when the user mentions 'write tests', 'test this', 'test quality', 'test review', 'improve tests', or 'test structure'. Loaded automatically by the code-generating molecules (code-forge, refactor-safely, bug-fix). This skill governs the craft of writing individual test cases -- not what to test (that is driven by the code being implemented) but how to write tests that are reliable, readable, and maintainable."
+description: "Apply test quality principles when writing or reviewing tests: Arrange-Act-Assert, one behavior per test, specific assertions, isolation, behavior-named tests, test data builders. Use when the user mentions 'write tests', 'test this', 'test quality', 'test review', 'improve tests', or 'test structure'."
 ---
 # Test Quality
 

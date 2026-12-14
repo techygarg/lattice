@@ -268,6 +268,7 @@ class Account
 
   withdraw(amount):
     guard status is ACTIVE else throw InactiveAccountError
+    guard amount.isPositive() else throw InvalidAmountError   // a negative withdrawal would silently credit the account
     guard balance >= amount else throw InsufficientFundsError
     balance = balance.subtract(amount)
     raise FundsWithdrawn(id, amount, balance)
@@ -530,14 +531,14 @@ class PricingService
 
 // RIGHT: Application service orchestrates, domain service computes
 class OrderApplicationService
-  constructor(productRepo, customerRepo, discountRepo, pricingService)
+  constructor(productRepo, customerRepo, discountRepo, pricingService, orderRepo)
 
   createOrder(command):
     product = productRepo.findById(command.productId)
     customer = customerRepo.findById(command.customerId)
     discounts = discountRepo.findActive()
     price = pricingService.calculatePrice(product, customer.tier, discounts)
-    order = Order.create(command.customerId, product, price)
+    order = Order.create(command.customerId, [OrderItemRequest(product.id, command.quantity, price)])
     orderRepo.save(order)
 ```
 
@@ -777,8 +778,7 @@ class Order
       id: OrderId.generate(),
       customerId: customerId,
       status: OrderStatus.DRAFT,
-      lineItems: [],
-      createdAt: now()
+      lineItems: []
     )
 
     for each item in items:
@@ -820,8 +820,8 @@ Repository implementations use reconstitution to rebuild aggregates from stored 
 ```
 class Order
   // Used by repository to rebuild from persistence — skips creation invariants
-  static reconstitute(id, customerId, status, lineItems, createdAt): Order
-    return new Order(id, customerId, status, lineItems, createdAt)
+  static reconstitute(id, customerId, status, lineItems): Order
+    return new Order(id, customerId, status, lineItems)
 ```
 
 ---

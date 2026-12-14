@@ -129,10 +129,10 @@ These atoms load when the delta matches specific criteria:
 
 | Atom | Trigger condition | Why conditional |
 |------|-------------------|-----------------|
-| `architecture` | Delta touches multiple layers, adds new files, or changes file locations | Structural checks are only relevant when structure changes |
-| `domain-driven-design` | Delta includes files in the configured domain folder or modifies domain objects | Domain modeling rules only apply to domain code |
+| `architecture` | Delta touches multiple layers, adds new files, changes file locations, or adds or changes imports/dependencies | Structural checks are only relevant when structure or dependencies change |
+| `domain-driven-design` | Delta includes files in the domain layer or modifies domain objects | Domain modeling rules only apply to domain code |
 | `secure-coding` | Delta touches trust boundaries (HTTP handlers, auth, DB queries, external APIs, secrets, config) | Security checks target code that handles untrusted input or sensitive operations |
-| `test-quality` | Delta includes test files | Test standards (AAA, isolation, naming) only apply to test code |
+| `test-quality` | Delta includes test files, or adds or changes production behavior | Test standards apply to test code; changed behavior without a test is a coverage gap |
 
 ### Suppressed
 
@@ -519,7 +519,7 @@ Each entry is a structured summary, max **8 lines**:
 ## YYYY-MM-DD — [feature/scope name]
 - **Scope**: [file count], [layers touched]
 - **Atoms**: [atoms loaded for this review]
-- **Result**: [critical count] critical, [warning count] warning, [suggestion count] suggestion
+- **Result**: [count per severity level from §2]
 - **Key findings**: [top 2-3 specific findings, one line each]
 - **Strengths**: [one positive highlight]
 ```
