@@ -23,8 +23,9 @@ Poor version names tech (Level 2+), describes internal mechanisms (Level 3+), ad
 
 **Good** -- named building blocks with single responsibilities:
 - **NotificationHandler**: Receives notification requests, validates payload, queues for delivery
-- **EmailDeliveryWorker**: Processes queued notifications, sends via configured provider
+- **EmailDeliveryWorker**: Processes queued notifications, sends via configured provider, re-enqueues failures
 - **DeliveryTracker**: Records delivery status, surfaces history for user queries
+- *Integration point*: existing job queue -- wrapped by NotificationHandler's `DeliveryQueue` contract (enqueue, and re-enqueue for retries); EmailDeliveryWorker consumes it
 
 **Poor** -- includes interaction patterns or implementation:
 - **NotificationHandler**: Receives requests, validates payload, *calls EmailDeliveryWorker.send()*, *stores result in DeliveryTracker database*
@@ -38,6 +39,8 @@ Poor version describes how components talk (Level 3) and how store data (Level 5
 2. NotificationHandler → Queue: `DeliveryJob` (provider, recipient, rendered content)
 3. Queue → EmailDeliveryWorker: `DeliveryJob`
 4. EmailDeliveryWorker → DeliveryTracker: `DeliveryResult` (status, timestamp, error if failed)
+5. EmailDeliveryWorker → Queue: failed `DeliveryJob` re-enqueued (retry)
+6. Controller → DeliveryTracker: history query (recipient) → list of `DeliveryResult`
 
 **Poor** -- includes method signatures or implementation:
 1. Controller calls `handler.processNotification(req: NotificationRequest): Promise<void>`
@@ -47,12 +50,19 @@ Poor version defines function signatures (Level 4) and config detail (Level 5).
 
 ### Level 4: Contracts
 
-**Good** -- typed interfaces, no function bodies:
+**Good** -- typed interfaces, no function bodies; every Level 3 payload gets a type and every Level 3 interaction an interface, nothing more:
 ```typescript
-interface NotificationPayload {
+// Level 3 payloads
+interface NotificationRequest {
   recipient: string;
   template: string;
   variables: Record<string, string>;
+}
+
+interface DeliveryJob {
+  provider: string;
+  recipient: string;
+  renderedContent: string;
 }
 
 interface DeliveryResult {
@@ -61,22 +71,32 @@ interface DeliveryResult {
   error?: string;
 }
 
-interface EmailProvider {
-  send(payload: NotificationPayload): Promise<DeliveryResult>;
+// Level 3 interactions
+interface NotificationHandler {                          // 1. Controller → NotificationHandler
+  handle(request: NotificationRequest): Promise<void>;
+}
+
+interface DeliveryQueue {                                // 2–3, 5. owned by NotificationHandler; EmailDeliveryWorker consumes and re-enqueues
+  enqueue(job: DeliveryJob): Promise<void>;
+  subscribe(consumer: (job: DeliveryJob) => Promise<void>): void;
+}
+
+interface DeliveryTracker {                              // 4, 6. owned by DeliveryTracker
+  record(result: DeliveryResult): Promise<void>;
+  history(recipient: string): Promise<DeliveryResult[]>;
 }
 ```
 
 **Poor** -- includes implementation logic:
 ```typescript
-interface EmailProvider {
-  send(payload: NotificationPayload): Promise<DeliveryResult>;
+interface DeliveryTracker {
+  record(result: DeliveryResult): Promise<void>;
 }
 
 // Implementation
-class SendGridProvider implements EmailProvider {
-  async send(payload: NotificationPayload): Promise<DeliveryResult> {
-    const response = await sendgrid.send({ to: payload.recipient, ... });
-    return { status: 'sent', timestamp: new Date() };
+class PostgresDeliveryTracker implements DeliveryTracker {
+  async record(result: DeliveryResult): Promise<void> {
+    await db.insert('deliveries', { status: result.status, at: result.timestamp });
   }
 }
 ```
@@ -95,6 +115,9 @@ Controller  →  Handler  →  Queue  →  Worker  →  Tracker
    |              |--job----->|          |          |
    |              |           |--job---->|          |
    |              |           |          |--result->|
+   |              |           |<--retry--|          |
+   |--history query-------------------------------->|
+   |<--DeliveryResult[]-----------------------------|
 ```
 
 **Mermaid notation**:
@@ -104,6 +127,9 @@ sequenceDiagram
     Handler->>Queue: DeliveryJob
     Queue->>Worker: DeliveryJob
     Worker->>Tracker: DeliveryResult
+    Worker->>Queue: DeliveryJob (retry)
+    Controller->>Tracker: history query (recipient)
+    Tracker-->>Controller: DeliveryResult[]
 ```
 
 Label each arrow with data that passes -- not method name, not implementation detail. Focus *what* moves between components.

@@ -1,6 +1,6 @@
 ---
 name: domain-driven-design
-description: "Apply DDD tactical patterns when working with domain code, and validate proposed domain models before approval (design mode). Enforces aggregate design, value objects over primitives, entity identity rules, and bounded context boundaries. Use when creating or modifying domain models, designing aggregates, working in the domain layer, or when the user mentions 'domain', 'aggregate', 'value object', 'entity', 'bounded context', or 'DDD'."
+description: "Apply DDD tactical patterns to domain code and proposed domain models: aggregates, value objects over primitives, entity identity, bounded context boundaries. Use when creating or modifying domain models, designing aggregates, working in the domain layer, or when the user mentions 'domain', 'aggregate', 'value object', 'entity', 'bounded context', or 'DDD'."
 ---
 # Domain-Driven Design
 
@@ -32,6 +32,8 @@ The skill supports project-custom principles. Resolution:
 6. **DOMAIN EVENTS**: Should a domain event be raised — a state transition another aggregate reacts to, a change triggering notification, an audit/compliance requirement? Do not raise events for internal changes nothing reacts to.
 7. **DOMAIN SERVICE**: Does stateless logic spanning multiple entities belong in a domain service rather than an application service? Keep I/O and infrastructure calls out of it.
 8. **FACTORY**: Is complex aggregate creation encapsulated behind a factory method (`Order.create(...)`) or a standalone factory class? Are initial creation and reconstitution from persistence handled separately?
+
+**Project-specific checks**: if the loaded doc (from Config Resolution) contains a Validation Checklist section (§9 from the ddd-refiner template), apply those checks as additional project-specific validation after the checklist above.
 
 All checks pass → state "Passes domain-driven-design. [next step]."
 
