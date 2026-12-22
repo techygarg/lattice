@@ -135,8 +135,11 @@ Non-negotiable inputs for design. Populate with:
 - Fixed external interfaces (SDKs, platform APIs, existing contracts that cannot change)
 - Pre-existing internal interfaces that cannot be modified
 - Hard platform/runtime limits (e.g., "must run on .NET 6", "no new NuGet deps")
+- Pinned contracts: an interface, signature, schema, payload, or set of error codes the requester gave as fixed
 
-**STOP: No implementation decisions here — no class names, method shapes, DTO designs.** Those belong in the design context doc. Constraint = what design cannot change, not how design should work.
+**STOP: No implementation decisions of your own here — never invent class names, method shapes, DTO designs.** Those belong in the design context doc. Constraint = what design cannot change, not how design should work.
+
+**STOP: Copy a pinned contract verbatim — never paraphrase, rename, reorder, or drop part of it.** It is the requester's constraint, not your design decision. Put each one under a `### Pinned contracts` heading, in a fenced code block exactly as given, with its source on the line above (`From the request:` or `From [document]:`), followed by any rules stated with it. A pinned contract that several features implement is copied into each of them.
 
 ## Open Questions
 - [ ] ...

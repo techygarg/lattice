@@ -120,7 +120,7 @@ Ask: *"Does this feature breakdown feel right for [Epic Name]?"*
 
 Work through confirmed features one at a time.
 
-**Level 1 — Feature Frame**: Collect dependencies, problem statement, user personas (who has this problem — specific roles, not "users"), scope (with explicit out-of-scope items), boundary conditions, assumptions (what the team proceeds with as true without full validation), technical constraints (fixed external interfaces, existing contracts that cannot change, hard platform limits — or none), and a proposed priority in the loaded standards' notation. Challenge each field: wrong problem, wrong user, inflated scope. After presenting: *"Does this frame capture the right problem, the right users, and the right scope? Let's lock this before scenarios."*
+**Level 1 — Feature Frame**: Collect dependencies, problem statement, user personas (who has this problem — specific roles, not "users"), scope (with explicit out-of-scope items), boundary conditions, assumptions (what the team proceeds with as true without full validation), technical constraints (fixed external interfaces, existing contracts that cannot change, hard platform limits — or none; a contract the user gave as fixed — an interface, signature, schema, or error codes — is a pinned contract, copied verbatim per `references/output-templates.md`), and a proposed priority in the loaded standards' notation. Challenge each field: wrong problem, wrong user, inflated scope. After presenting: *"Does this frame capture the right problem, the right users, and the right scope? Let's lock this before scenarios."*
 
 **STOP:** Do not begin scenarios until the frame is confirmed.
 
