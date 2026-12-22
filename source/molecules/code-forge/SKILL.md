@@ -7,7 +7,7 @@ description: "Implement code from an approved design blueprint or verbal require
 
 ## Required Skills
 
-Read and apply:
+Load and apply. **STOP: before Step 1, load every skill marked (always) below — invoke it as a skill, or read its SKILL.md where skills cannot be invoked. Knowing a skill's name from the skill list is not loading it.** Load a conditional skill when its condition first applies, before writing that code; load test-quality before writing the first test.
 
 1. `framework:knowledge-priming` -- Load project context (stack, architecture, conventions) so implementation matches the real project. (always)
 2. `framework:context-anchoring` -- Find and load the feature's context anchor doc; enrich it as implementation decisions are made (Create / Load / Enrich behaviors). (always)
