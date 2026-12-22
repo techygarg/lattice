@@ -6,7 +6,7 @@ description: "Review a code change against the relevant atoms (clean-code always
 
 ## Required Skills
 
-Load these skills; Step 2 decides which conditional atoms apply:
+Load and apply. **STOP: before Step 1, load the four skills marked (always) below — knowledge-priming, learning-harvest, collaborative-judgment, clean-code — invoke each as a skill, or read its SKILL.md where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Step 2 decides which conditional atoms apply and loads them the same way.
 
 1. `framework:knowledge-priming` -- Load project context (tech stack, structure, conventions) so the review judges against the real project. (always)
 2. `framework:learning-harvest` -- Load prior operational learnings at session start; harvest new patterns at session end. (always)

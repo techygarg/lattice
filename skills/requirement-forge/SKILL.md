@@ -7,7 +7,7 @@ description: "Write feature specs through a PM/BA-style interview that challenge
 
 ## Required Skills
 
-Read and apply in order:
+Load and apply in order. **STOP: before Step 1, load the two skills marked (always) below — requirement-quality, collaborative-judgment — and knowledge-priming when a codebase exists; invoke each as a skill, or read its SKILL.md where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.**
 
 1. `framework:requirement-quality` — load requirement standards and enforce spec quality throughout (always)
 2. `framework:collaborative-judgment` — surface genuine judgment calls instead of silent assumptions (always)
