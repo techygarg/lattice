@@ -7,7 +7,7 @@ description: "Investigate, reproduce and safely fix a bug with a regression test
 
 ## Required Skills
 
-Load these skills based on bug scope:
+Load and apply. **STOP: before Step 1, load all six skills marked (always) below — knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, clean-code, test-quality — invoke each as a skill, or read its SKILL.md where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill when its condition first applies, at the steps its line names.
 
 1. `framework:knowledge-priming` -- Load project context so the diagnosis grounds in the real codebase. (always)
 2. `framework:context-anchoring` -- Find and load the feature's context doc; capture diagnosis and repair decisions in it. (always)
@@ -115,7 +115,7 @@ Persistence on → record progress with `framework:context-anchoring` Enrich, st
 - Prefer the lowest-level test that reproduces the real failure without losing signal.
 - Name the test for the broken behavior, not the implementation detail.
 - Assert the correct expected outcome (postcondition P), not just the absence of failure.
-- Apply `framework:test-quality` inline while writing it.
+- Apply the loaded `framework:test-quality` checks while writing it.
 - Run it against the unfixed code where the environment allows, and confirm RED. If tests cannot be executed here, say so explicitly — the reproducer then counts as unverified, and the limitations below apply.
   - Green before any fix → the bug-condition hypothesis is wrong. **STOP:** Do not proceed — return to Step 2 and re-localize. Persistence on → append `[Bug: hypothesis-rejected]` with the rejected and the corrected hypothesis.
 
