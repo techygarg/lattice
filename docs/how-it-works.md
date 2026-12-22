@@ -137,6 +137,8 @@ See [docs/configuration.md](configuration.md) for the complete list of valid con
 
 Molecules are orchestrated multi-step workflows. Each molecule composes multiple atoms, applying them at the right stage of the workflow. Molecules reference atoms -- they do not duplicate atom content.
 
+An agent loads only the skill you invoke, never the atoms it lists, so every molecule loads its atoms explicitly: the atoms marked *always* before Step 1, each conditional atom when its condition first applies. Each atom is invoked as a skill, or its `SKILL.md` is read on hosts that cannot invoke skills. Expect a few skill loads at the start of each session — that is the molecule picking up your standards.
+
 Every workflow molecule also reads its own optional `additional_instructions.{molecule}` lines from `.lattice/config.yaml` before Step 1 — a few project-specific habits applied with highest priority. See [configuration.md](configuration.md#additional_instructions-key).
 
 ### Shared pattern: lifecycle molecules
@@ -152,7 +154,7 @@ Five molecules share a common session infrastructure: **design-blueprint**, **co
 4. Enrich context with decisions (context-anchoring Enrich)
 5. Propose cross-cutting learnings for user confirmation (learning-harvest Harvest)
 
-**Quality atoms** (loaded conditionally based on what the session touches): architecture, clean-code, domain-driven-design, secure-coding, test-quality
+**Quality atoms**: architecture, clean-code, domain-driven-design, secure-coding, test-quality — each molecule marks which it always loads and which load only when the session touches them (listed per molecule below)
 
 Individual descriptions below focus only on what distinguishes each molecule.
 
@@ -182,27 +184,29 @@ Collaborative feature specification as a senior PM + BA pair. Upstream in the pi
 
 **Two modes**: collaborative (confirmation gates per phase) or autonomous (drafts everything, then presents).
 
+**Pinned contracts**: an interface, signature, schema, payload or set of error codes you give as fixed is copied verbatim into the feature's `### Pinned contracts` block — confirmed as pinned when you confirm the feature frame — and design-blueprint and code-forge keep to it.
+
 **Workflow**: Standards check → session resume → intake (existing material or verbal) → epic definition → feature discovery per epic → feature spec per feature (frame confirmed before scenarios; saved as a draft as it goes) → refresh generated epic and index views → approve finished specs. Output: `.lattice/requirements/` folder feeding directly into design-blueprint.
 
 ### design-blueprint
 
 Produces an approved blueprint before any code is written.
 
-**Unique atoms**: design-first, architecture, domain-driven-design (conditional: the design has domain-layer components)
+**Unique atoms**: design-first, architecture, domain-driven-design (all loaded up front; DDD checks apply when the design has domain-layer components)
 
-**What distinguishes it**: Drives through the first four of design-first's 5 progressive levels. At Levels 2-4, applies architecture (layer assignments, dependency direction) and DDD (aggregate identification, entity/value object classification). Each level is persisted to the context document after user approval — the context document *is* the blueprint. Stops at Level 4 (Contracts). Hands off to code-forge.
+**What distinguishes it**: Drives through the first four of design-first's 5 progressive levels. At Levels 2-4, applies architecture (layer assignments, dependency direction) and DDD (aggregate identification, entity/value object classification). Each level is persisted to the context document after user approval — the context document *is* the blueprint. Pinned contracts from the requirement spec appear in Level 4 unchanged; changing one is a deviation you approve explicitly. Stops at Level 4 (Contracts). Hands off to code-forge.
 
 ### code-forge
 
 Generates implementation from an approved blueprint or verbal requirements.
 
-**Unique atoms**: architecture (always), clean-code (always), domain-driven-design (conditional: domain layer), secure-coding (conditional: trust boundaries), test-quality (always when writing tests)
+**Unique atoms**: architecture (always), clean-code (always), domain-driven-design (conditional: domain layer), secure-coding (conditional: trust boundaries), test-quality (always)
 
 **What distinguishes it**:
 - Plans an inside-out build order following the dependency direction of the loaded architecture doc (innermost layer first — with clean architecture: Domain → Infrastructure → Application → Interface)
 - Generates code and tests together per component
 - Post-generation verification: runs atom self-validation checklists and anti-pattern scans, fixes violations before presenting
-- Cross-component verification: architectural coherence, dependency direction, no unplanned scope, acceptance criteria covered when a spec is linked, past learnings don't recur
+- Cross-component verification: architectural coherence, dependency direction, no unplanned scope, acceptance criteria covered when a spec is linked, the code matches each pinned contract (or a change you approved), past learnings don't recur
 - A small contract change is agreed with the user and written back into the Level 4 section; a change to components or interactions goes back to `/design-blueprint`
 - Records key files and decisions after each layer, so an interrupted session resumes at the first unbuilt component
 - User chooses review mode: layer-by-layer (recommended), full autonomy, or component-by-component
