@@ -38,6 +38,7 @@ set -u
 RUN_DIR_NAME_PATTERN='[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
 PRUNE_GRACE_MINUTES=5
 MAX_RUN_DIR_ATTEMPTS=20
+SKIP_EXIT_CODE=78
 
 script_error() {
   echo "___VERIFICATION_SCRIPT_ERROR___:$1"
@@ -279,8 +280,10 @@ EOF
 
 stage_json_entry() {
   local name="$1" status="$2" exit_code="$3" duration="$4" wall_start="$5" wall_end="$6" command="$7" log="$8"
-  printf '{"name":"%s","status":"%s","exitCode":%s,"durationSeconds":%s,"wallStart":"%s","wallEnd":"%s","command":"%s","logFile":"%s"}' \
-    "$(json_escape "$name")" "$status" "$exit_code" "$duration" \
+  local skip_reason=""
+  [ "$status" = skipped ] && skip_reason=',"skipReason":"requested"'
+  printf '{"name":"%s","status":"%s"%s,"exitCode":%s,"durationSeconds":%s,"wallStart":"%s","wallEnd":"%s","command":"%s","logFile":"%s"}' \
+    "$(json_escape "$name")" "$status" "$skip_reason" "$exit_code" "$duration" \
     "$wall_start" "$wall_end" "$(json_escape "$command")" "$(json_escape "$log")"
 }
 
@@ -298,7 +301,11 @@ run_stage() {
 
   end_epoch=$(date +%s)
   wall_end=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  status=$([ "$exit_code" -eq 0 ] && echo passed || echo failed)
+  case "$exit_code" in
+    0) status=passed ;;
+    "$SKIP_EXIT_CODE") status=skipped ;;
+    *) status=failed ;;
+  esac
 
   echo "___VERIFICATION_STAGE___:$name"
   echo "___VERIFICATION_EXIT_CODE___:$exit_code"
@@ -308,6 +315,12 @@ run_stage() {
 
   stage_json+=("$(stage_json_entry "$name" "$status" "$exit_code" "$((end_epoch - start_epoch))" \
     "$wall_start" "$wall_end" "$command" "$log")")
+
+  if [ "$status" = skipped ]; then
+    echo "___VERIFICATION_SKIPPED___:requested"
+    skipped_stage_names+=("$name")
+    return 0
+  fi
 
   if [ "$exit_code" -ne 0 ]; then
     failed_stage_name="$name"
@@ -323,9 +336,9 @@ skip_stage() {
 
   halted_early=true
   echo "___VERIFICATION_STAGE___:$name"
-  echo "___VERIFICATION_SKIPPED___:true"
+  echo "___VERIFICATION_SKIPPED___:halted"
   skipped_stage_names+=("$name")
-  stage_json+=("$(printf '{"name":"%s","status":"skipped","command":"%s"}' \
+  stage_json+=("$(printf '{"name":"%s","status":"skipped","skipReason":"halted","command":"%s"}' \
     "$(json_escape "$name")" "$(json_escape "$command")")")
 }
 
@@ -354,6 +367,11 @@ build_headline() {
       headline="$headline; skipped: $skipped_joined"
     fi
     printf '%s' "$headline"
+  elif [ "${#skipped_stage_names[@]}" -gt 0 ]; then
+    local skipped_joined passed_count
+    skipped_joined=$(IFS=,; echo "${skipped_stage_names[*]}")
+    passed_count=$(( ${#stage_names[@]} - ${#skipped_stage_names[@]} ))
+    printf 'Passed %s of %s stage(s); skipped: %s' "$passed_count" "${#stage_names[@]}" "$skipped_joined"
   else
     printf 'All %s stage(s) passed' "${#stage_names[@]}"
   fi
