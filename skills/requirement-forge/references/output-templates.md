@@ -139,7 +139,7 @@ Non-negotiable inputs for design. Populate with:
 
 **STOP: No implementation decisions of your own here — never invent class names, method shapes, DTO designs.** Those belong in the design context doc. Constraint = what design cannot change, not how design should work.
 
-**STOP: Copy a pinned contract verbatim — never paraphrase, rename, reorder, or drop part of it.** It is the requester's constraint, not your design decision. Put each one under a `### Pinned contracts` heading, in a fenced code block exactly as given, with its source on the line above (`From the request:` or `From [document]:`), followed by any rules stated with it. A pinned contract that several features implement is copied into each of them.
+**STOP: Copy a pinned contract verbatim — never paraphrase, rename, reorder, or drop part of it.** It is the requester's constraint, not your design decision. Put all of them under one `### Pinned contracts` heading, each in its own fenced code block exactly as given, with its source on the line above (`From the request:` or `From [document]:`), followed by any rules stated with it. A pinned contract that several features implement is copied into each of them.
 
 ## Open Questions
 - [ ] ...
