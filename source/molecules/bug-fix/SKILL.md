@@ -7,7 +7,7 @@ description: "Investigate, reproduce and safely fix a bug with a regression test
 
 ## Required Skills
 
-Load and apply. **STOP: before Step 1, load all six skills marked (always) below — knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, clean-code, test-quality — invoke each as a skill, or read its SKILL.md where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill when its condition first applies, at the steps its line names.
+Load and apply. **STOP: before Step 1, load all six skills marked (always) below — knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, clean-code, test-quality — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when its condition first applies, at the steps its line names.
 
 1. `framework:knowledge-priming` -- Load project context so the diagnosis grounds in the real codebase. (always)
 2. `framework:context-anchoring` -- Find and load the feature's context doc; capture diagnosis and repair decisions in it. (always)
@@ -62,7 +62,7 @@ Nothing reproduces it → report what was tried and what evidence would help, an
 
 Localize the issue before editing:
 
-- **Which layer is the likely source?** Use the layer definitions from `framework:architecture` to identify which architectural layer the defect originates in.
+- **Which layer is the likely source?** Use the layers from the knowledge base's Project Structure — or the repository's directory layout when there is none — to identify which architectural layer the defect originates in. The layer stays unclear → load `framework:architecture` and use its layer definitions.
 - **Production bug or test bug?** Sometimes the code is correct and the test or fixture is wrong. Test bug → cite the evidence (requirement, spec, or code logic) that the test's assertion is wrong. **STOP:** Confirm with the user before changing an existing assertion. Confirmed → fix the test or fixture so it asserts the correct behavior, apply `framework:test-quality` to it, confirm it passes against the unchanged production code, run the Persistence check below, then skip to Step 6; Steps 3–5 apply only to production defects.
 - **Failure symptom or root cause?** The crashing line is often downstream of the real defect.
 - **Does the bug cross a trust boundary?** If yes, `framework:secure-coding` applies to the fix (Step 5).

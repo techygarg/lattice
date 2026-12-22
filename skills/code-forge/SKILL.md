@@ -7,7 +7,7 @@ description: "Implement code from an approved design blueprint or verbal require
 
 ## Required Skills
 
-Load and apply. **STOP: before Step 1, load every skill marked (always) below — invoke it as a skill, or read its SKILL.md where skills cannot be invoked. Knowing a skill's name from the skill list is not loading it.** Load a conditional skill when its condition first applies, before writing that code; load test-quality before writing the first test.
+Load and apply. **STOP: before Step 1, load the seven skills marked (always) below — knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, architecture, clean-code, test-quality — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when its condition first applies, before writing that code.
 
 1. `framework:knowledge-priming` -- Load project context (stack, architecture, conventions) so implementation matches the real project. (always)
 2. `framework:context-anchoring` -- Find and load the feature's context anchor doc; enrich it as implementation decisions are made (Create / Load / Enrich behaviors). (always)
@@ -17,7 +17,7 @@ Load and apply. **STOP: before Step 1, load every skill marked (always) below �
 6. `framework:clean-code` -- Craft guardrails: SRP, naming, complexity, error handling. (always)
 7. `framework:domain-driven-design` -- Aggregates, entities, value objects, domain services. (conditional: domain-layer components only)
 8. `framework:secure-coding` -- Trust bounds, injection prevention, secrets handling. (conditional: trust-boundary code only)
-9. `framework:test-quality` -- AAA structure, isolation, assertion quality, naming. (always when writing tests)
+9. `framework:test-quality` -- AAA structure, isolation, assertion quality, naming. (always)
 
 **Where this workflow overrides its atoms** — on these points the text here wins over the atom's own wording:
 

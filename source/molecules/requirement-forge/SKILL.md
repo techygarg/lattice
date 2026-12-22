@@ -7,7 +7,7 @@ description: "Write feature specs through a PM/BA-style interview that challenge
 
 ## Required Skills
 
-Load and apply in order. **STOP: before Step 1, load the two skills marked (always) below — requirement-quality, collaborative-judgment — and knowledge-priming when a codebase exists; invoke each as a skill, or read its SKILL.md where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.**
+Load and apply. **STOP: before Step 1, load the two skills marked (always) below — requirement-quality, collaborative-judgment — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when its condition applies: knowledge-priming when a codebase exists.
 
 1. `framework:requirement-quality` — load requirement standards and enforce spec quality throughout (always)
 2. `framework:collaborative-judgment` — surface genuine judgment calls instead of silent assumptions (always)
@@ -36,7 +36,7 @@ Behave as an experienced senior PM and business analyst.
 
 **1a — Load standards**
 
-Trigger `framework:requirement-quality` — it handles config resolution and loads the active standards. Do not re-implement or recite its logic here.
+Apply the loaded `framework:requirement-quality` — it handles config resolution and loads the active standards. Do not re-implement or recite its logic here.
 
 If no standards document is found at `paths.requirement_standards`: do not stop. Say in one line which built-in defaults govern the session and that `/requirement-forge-refiner` tailors them, then continue.
 

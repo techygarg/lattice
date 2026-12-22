@@ -6,7 +6,7 @@ description: "Review a code change against the relevant atoms (clean-code always
 
 ## Required Skills
 
-Load and apply. **STOP: before Step 1, load the four skills marked (always) below — knowledge-priming, learning-harvest, collaborative-judgment, clean-code — invoke each as a skill, or read its SKILL.md where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Step 2 decides which conditional atoms apply and loads them the same way.
+Load and apply. **STOP: before Step 1, load the four skills marked (always) below — knowledge-priming, learning-harvest, collaborative-judgment, clean-code — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when Step 2 selects it.
 
 1. `framework:knowledge-priming` -- Load project context (tech stack, structure, conventions) so the review judges against the real project. (always)
 2. `framework:learning-harvest` -- Load prior operational learnings at session start; harvest new patterns at session end. (always)
@@ -77,7 +77,7 @@ Classify the delta:
 
 ### Step 2: Load Relevant Atoms
 
-**Always load** `framework:clean-code`.
+**Always apply** the loaded `framework:clean-code`.
 
 **Conditionally load** from the Step 1 classification:
 

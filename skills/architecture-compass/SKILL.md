@@ -7,7 +7,7 @@ description: "Architectural thinking partner for one repository, module or folde
 
 ## Required Skills
 
-Read, apply:
+Load and apply. **STOP: before Step 1, load the three skills marked (always) below — knowledge-priming, architecture, collaborative-judgment — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when its condition first applies.
 
 1. `framework:knowledge-priming` -- Load codebase context: language, framework, structure, conventions (always)
 2. `framework:architecture` -- Architectural audit lens and recommended direction guardrails (always)

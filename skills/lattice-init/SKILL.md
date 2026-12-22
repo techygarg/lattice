@@ -7,9 +7,9 @@ description: "Set up Lattice in a project or check for upgrades: scans the repo,
 
 ## Required Skills
 
-Read apply skills order:
+Load and apply. **STOP: before Step 1, load knowledge-priming — invoke it as a skill, or read `../knowledge-priming/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.**
 
-1. `framework:knowledge-priming` -- Load project context understand what project is what already exists
+1. `framework:knowledge-priming` -- Load project context to understand what the project is and what already exists. (always)
 
 ## Workflow
 

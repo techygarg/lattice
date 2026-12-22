@@ -7,15 +7,15 @@ description: "Run a design workflow through Capabilities, Components, Interactio
 
 ## Required Skills
 
-Read and apply in order before Step 1:
+Load and apply. **STOP: before Step 1, load the seven skills marked (always) below — knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, design-first, architecture, domain-driven-design — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Each line names where its skill applies.
 
 1. `framework:knowledge-priming` -- Load the project knowledge base so every decision grounds in the real project. (always)
 2. `framework:context-anchoring` -- Create or load the feature's living context doc (Create / Load / Enrich behaviors). (always)
 3. `framework:learning-harvest` -- Load prior operational learnings at session start; harvest new ones at session end. (always)
 4. `framework:collaborative-judgment` -- Surface genuine judgment calls as structured options instead of silently assuming. (always)
-5. `framework:design-first` -- Owns the 5-level methodology. Its Entry Assessment, Complexity Calibration, Simplicity Check, and Level Completion Protocol govern Step 2. (Step 2)
-6. `framework:architecture` -- Validate components, layers, dependency direction, and boundary rules (design mode). (Levels 2-4)
-7. `framework:domain-driven-design` -- Model aggregates, entities, value objects, events, and contracts (design mode). (Levels 2-4, conditional: the design has domain-layer components)
+5. `framework:design-first` -- Owns the 5-level methodology. Its Entry Assessment, Complexity Calibration, Simplicity Check, and Level Completion Protocol govern Step 2. (always — applies in Step 2)
+6. `framework:architecture` -- Validate components, layers, dependency direction, and boundary rules (design mode). (always — applies at Levels 2-4)
+7. `framework:domain-driven-design` -- Model aggregates, entities, value objects, events, and contracts (design mode). (always — applies at Levels 2-4 when the design has domain-layer components)
 
 **Where this workflow overrides its atoms** — on these points the text here wins over the atom's own wording:
 
