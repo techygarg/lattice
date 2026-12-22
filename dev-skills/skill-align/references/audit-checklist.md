@@ -217,6 +217,7 @@ For every refiner:
 For each `Required Skills` entry in a molecule:
 - [ ] The referenced atom (`framework:<name>`) exists in `source/atoms/<name>/`
 - [ ] The atom is described accurately (always/conditional)
+- [ ] The loading line's named atoms match exactly the entries marked (always)
 
 ### Hardcoded refiner list consistency (molecules)
 

@@ -6,7 +6,7 @@ description: "Restructure code without changing observable behavior: agree the p
 
 ## Required Skills
 
-Load these skills based on refactor scope (see Steps 3, 5, 6 for conditional use):
+Load and apply. **STOP: before Step 1, load the six skills marked (always) below — knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, clean-code, test-quality — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when its condition first applies, at the steps its line names.
 
 1. `framework:knowledge-priming` -- Load project context so the refactor grounds in the real codebase. (always)
 2. `framework:context-anchoring` -- Find and load the feature's context doc; capture approved plans and decisions in it. (always)
@@ -129,7 +129,7 @@ Before changing any structure, lock in current behavior with tests.
 - Add **characterization tests** for important behaviors that are currently implicit.
 - Prefer the lowest-level test that faithfully captures each preserved behavior without missing important integration effects.
 - Characterization tests must describe the **current observable behavior**, not the intended refactored shape.
-- Apply `framework:test-quality` inline while writing them.
+- Apply the loaded `framework:test-quality` checks while writing them.
 - Run the safety net where the environment allows. If tests cannot be executed here, say so explicitly — the safety net then counts as unverified, and the stopping rule below applies.
 
 **Stopping rule**:

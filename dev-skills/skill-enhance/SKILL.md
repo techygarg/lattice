@@ -44,7 +44,7 @@ Apply in order:
 4. **Scenario walk your own rewrite**: fresh start / interrupted session / partial output / minimal input / maximal input / entry-and-resume edges (including partial entry points and legacy docs without new markers). Derive the state space from upstream contracts first — enumerate every status value, mode name, and doc-presence combination the upstream defines, and give each a defined outcome here. Close every gap where two readings survive.
 5. **Preservation check against the Step 1 baseline** — nothing dropped, renamed, or weakened.
 6. **Contract alignment** — verify every referenced behavior name, section heading, table schema, config key, and status value against the live atom files; fix mismatches even when pre-existing. Composition must interlock literally, not approximately.
-7. **Convention restoration** — always/conditional qualifiers on Required Skills, collaborative-judgment fallback wording in Ambiguity Signals, trigger phrases in description, description consistent with body.
+7. **Convention restoration** — always/conditional qualifiers on Required Skills, the uniform loading line naming every (always) atom (PROJECT.md), collaborative-judgment fallback wording in Ambiguity Signals, trigger phrases in description, description consistent with body.
 8. If the skill repurposes a code-generation atom in another mode: give that atom a compact named mode section. Never improvise inline; never inline atom content into a molecule.
 
 ## Step 4: Combined QA gate (strict order)

@@ -7,7 +7,7 @@ description: "Implement code from an approved design blueprint or verbal require
 
 ## Required Skills
 
-Read and apply:
+Load and apply. **STOP: before Step 1, load the seven skills marked (always) below — knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, architecture, clean-code, test-quality — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when its condition first applies, before writing that code.
 
 1. `framework:knowledge-priming` -- Load project context (stack, architecture, conventions) so implementation matches the real project. (always)
 2. `framework:context-anchoring` -- Find and load the feature's context anchor doc; enrich it as implementation decisions are made (Create / Load / Enrich behaviors). (always)
@@ -17,7 +17,7 @@ Read and apply:
 6. `framework:clean-code` -- Craft guardrails: SRP, naming, complexity, error handling. (always)
 7. `framework:domain-driven-design` -- Aggregates, entities, value objects, domain services. (conditional: domain-layer components only)
 8. `framework:secure-coding` -- Trust bounds, injection prevention, secrets handling. (conditional: trust-boundary code only)
-9. `framework:test-quality` -- AAA structure, isolation, assertion quality, naming. (always when writing tests)
+9. `framework:test-quality` -- AAA structure, isolation, assertion quality, naming. (always)
 
 **Where this workflow overrides its atoms** — on these points the text here wins over the atom's own wording:
 
@@ -140,6 +140,7 @@ These checks verify **architecture coherence**, not code quality (already verifi
 
 - **With blueprint**: verify interaction flows match the L3 (Interactions) design — every designed interaction is traceable in the code. Skip when Level 3 is a placeholder.
 - **Acceptance criteria** (a requirement doc is linked, or the user pointed to one, and it is readable): map every acceptance criterion to a test that exercises it — or, where it cannot be tested automatically, to the code that fulfils it. Check a criterion the design overrode (a `Design override` line in the requirement doc's `## Links` that names this context doc, or names none) against the override. A criterion with neither → add the missing test or code, or tell the user it is uncovered. Requirement doc unreadable or unreachable → say the check was skipped. **STOP:** Never report the feature done with an uncovered criterion the user has not accepted.
+- **Pinned contracts** (the requirement doc is readable and its `## Technical Constraints` has a `### Pinned contracts` block): check each one against the code — same names, parameters, return shape, and error codes. A change is approved when the context doc's Decisions Log has a `[Level 4]` row recording it, or the requirement doc has a `Design override` line for it (scoped as for acceptance criteria above); check the code against the changed contract. An unrecorded mismatch → fix the code, or agree the change with the user per Step 3's Exception rule. **STOP:** Never report the feature done while the code differs from a pinned contract and no approved change records the difference.
 - **Dependency direction**: apply `framework:architecture` verification across all components — inter-component dependency direction follows the loaded architecture rules; no layer imports from a layer it is not permitted to depend on.
 - **Zero Implementation Rule**: check that no new components, interactions, or contracts were introduced beyond the Step 2 plan. Something added → flag it — it may be necessary, but it must be a conscious decision, not scope creep.
 - **Final security scan**: apply `framework:secure-coding` across component boundaries — data flowing between components crosses trust bounds safely.

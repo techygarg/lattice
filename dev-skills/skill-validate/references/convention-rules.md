@@ -59,6 +59,8 @@ Detailed per-tier checks for the skill-validate. Read this alongside PROJECT.md.
 ### Required Skills checks
 - [ ] Every atom reference uses `framework:{name}` format
 - [ ] Each reference has an always/conditional qualifier
+- [ ] The section opens with PROJECT.md's loading line word for word (`Load and apply. **STOP: before Step 1, load …`), naming exactly the atoms marked (always), followed by when conditional skills load
+- [ ] Workflow steps say "apply the loaded `framework:x`" — no second "load", "trigger" or "apply inline" of an atom already loaded
 - [ ] Every referenced atom exists in `source/atoms/{name}/SKILL.md`
 - [ ] No atom content is inlined — only references
 

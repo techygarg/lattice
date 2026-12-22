@@ -7,15 +7,15 @@ description: "Run a design workflow through Capabilities, Components, Interactio
 
 ## Required Skills
 
-Read and apply in order before Step 1:
+Load and apply. **STOP: before Step 1, load the seven skills marked (always) below — knowledge-priming, context-anchoring, learning-harvest, collaborative-judgment, design-first, architecture, domain-driven-design — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Each line names where its skill applies.
 
 1. `framework:knowledge-priming` -- Load the project knowledge base so every decision grounds in the real project. (always)
 2. `framework:context-anchoring` -- Create or load the feature's living context doc (Create / Load / Enrich behaviors). (always)
 3. `framework:learning-harvest` -- Load prior operational learnings at session start; harvest new ones at session end. (always)
 4. `framework:collaborative-judgment` -- Surface genuine judgment calls as structured options instead of silently assuming. (always)
-5. `framework:design-first` -- Owns the 5-level methodology. Its Entry Assessment, Complexity Calibration, Simplicity Check, and Level Completion Protocol govern Step 2. (Step 2)
-6. `framework:architecture` -- Validate components, layers, dependency direction, and boundary rules (design mode). (Levels 2-4)
-7. `framework:domain-driven-design` -- Model aggregates, entities, value objects, events, and contracts (design mode). (Levels 2-4, conditional: the design has domain-layer components)
+5. `framework:design-first` -- Owns the 5-level methodology. Its Entry Assessment, Complexity Calibration, Simplicity Check, and Level Completion Protocol govern Step 2. (always — applies in Step 2)
+6. `framework:architecture` -- Validate components, layers, dependency direction, and boundary rules (design mode). (always — applies at Levels 2-4)
+7. `framework:domain-driven-design` -- Model aggregates, entities, value objects, events, and contracts (design mode). (always — applies at Levels 2-4 when the design has domain-layer components)
 
 **Where this workflow overrides its atoms** — on these points the text here wins over the atom's own wording:
 
@@ -54,7 +54,7 @@ Read and apply in order before Step 1:
    - Local path, readable → read it and extract `## Technical Constraints`. Treat as non-negotiable — same authority as architecture rules. Surface to the user before the first level is presented. Its `## Scenarios` still carries requirement-forge's in-progress line (`*(In progress — scenarios not yet confirmed.)*`) → add one line, and do not stop: "The linked spec is still being written — its scenarios are not yet confirmed, so Level 1 may change."
    - External reference (URL, ticket ID, or other non-local-path identifier) → resolve via a connected MCP tool if one can. If none is connected or the fetch returns nothing — expected, not an error — ask the user to paste the current constraints, once per session (context-anchoring Load may already have asked; reuse that answer). Write pasted constraints into the context doc's `## Constraints`, marked `(from [reference], pasted YYYY-MM-DD)`. Already recorded there → show them and ask only whether anything changed.
    - Either path resolved to the spec itself by reading or fetching it → Step 2's spec rule applies. A paste never counts — it cannot be re-read next session.
-   - Conflict during design → surface via `framework:collaborative-judgment`. The user decides; record the change back in the requirement doc's `## Technical Constraints` if local, or in the Decisions Log if external — this molecule never writes to an external system.
+   - Conflict during design → surface via `framework:collaborative-judgment`. The user decides; record the change back in the requirement doc's `## Technical Constraints` if local, or in the Decisions Log if external — this molecule never writes to an external system. **STOP:** Never edit a `### Pinned contracts` block — a change to a pinned contract goes through the Level 4 deviation below and Step 3's `Design override` line.
 
 5. **Write the back-link**: if `requirement_doc` resolved to a readable local file, add to its `## Links` section (create it at the end if missing): `- Design: [{context-doc-filename}]({path from the requirement doc to this context doc})`. Several context docs may link one requirement (e.g. one per platform) — one line each. One discrete file edit; skip if this context doc's link is already present; replace the template's `- Design:` placeholder bullet if it is still there.
 
@@ -91,7 +91,7 @@ Level-specific applications:
 - **Level 1 (Capabilities)**: numbered user-facing capabilities, max 5, no technical detail (per design-first).
 - **Level 2 (Components)**: challenge each component before approving — does it need to exist? One known implementation, one caller, or an unconfirmed problem → inline it or defer. Then validate in design mode: `framework:architecture` (layer mapping, dependency direction, boundary clarity) and, when the design has domain-layer components — business concepts with state and rules — `framework:domain-driven-design` (aggregates, entities, value objects; domain vs infrastructure placement). None → say once: "No domain model in this design — DDD checks skipped."
 - **Level 3 (Interactions)**: `framework:architecture` — data flows follow the loaded patterns; boundary-crossing rules respected. `framework:domain-driven-design` (when it applies) — cross-aggregate communication uses domain events / eventual consistency.
-- **Level 4 (Contracts)**: `framework:domain-driven-design` (when it applies) — repository interfaces, value object types, aggregate root boundaries reflecting the tactical choices from earlier levels. `framework:architecture` — boundary-data rules and interface ownership respected. Every Level 3 interaction maps to at least one interface.
+- **Level 4 (Contracts)**: `framework:domain-driven-design` (when it applies) — repository interfaces, value object types, aggregate root boundaries reflecting the tactical choices from earlier levels. `framework:architecture` — boundary-data rules and interface ownership respected. Every Level 3 interaction maps to at least one interface. Each pinned contract in the requirement constraints (a `### Pinned contracts` block, or a contract the user gave as fixed) appears in Level 4 unchanged — same names, parameters, return shape, and error codes. A change to one is a deviation: present it at the Level 4 gate as `[contract] — changed from [X] to [Y]. Reason: [...]`, and persist it only once the user approves that change explicitly.
 
 **Regression rule**: if the user reopens an approved level, first set `status: draft` when it is `approved` (discrete file edit) and log a `[Reopen] Level N` decision with the reason. Then re-run that level's gate. On re-approval, replace that level's section and mark every downstream persisted level section stale (first line under its heading: "stale — pending re-approval after Level N change"). Re-present each stale level for confirmation and remove its marker before Step 3. The reopen came from a `[for design]` entry → remove that entry from `## Open Questions` once the reopened level is re-approved. **STOP:** Never leave contradictory approved sections in the doc.
 

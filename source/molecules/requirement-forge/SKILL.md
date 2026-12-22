@@ -7,7 +7,7 @@ description: "Write feature specs through a PM/BA-style interview that challenge
 
 ## Required Skills
 
-Read and apply in order:
+Load and apply. **STOP: before Step 1, load the two skills marked (always) below — requirement-quality, collaborative-judgment — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when its condition applies: knowledge-priming when a codebase exists.
 
 1. `framework:requirement-quality` — load requirement standards and enforce spec quality throughout (always)
 2. `framework:collaborative-judgment` — surface genuine judgment calls instead of silent assumptions (always)
@@ -36,7 +36,7 @@ Behave as an experienced senior PM and business analyst.
 
 **1a — Load standards**
 
-Trigger `framework:requirement-quality` — it handles config resolution and loads the active standards. Do not re-implement or recite its logic here.
+Apply the loaded `framework:requirement-quality` — it handles config resolution and loads the active standards. Do not re-implement or recite its logic here.
 
 If no standards document is found at `paths.requirement_standards`: do not stop. Say in one line which built-in defaults govern the session and that `/requirement-forge-refiner` tailors them, then continue.
 
@@ -120,7 +120,7 @@ Ask: *"Does this feature breakdown feel right for [Epic Name]?"*
 
 Work through confirmed features one at a time.
 
-**Level 1 — Feature Frame**: Collect dependencies, problem statement, user personas (who has this problem — specific roles, not "users"), scope (with explicit out-of-scope items), boundary conditions, assumptions (what the team proceeds with as true without full validation), technical constraints (fixed external interfaces, existing contracts that cannot change, hard platform limits — or none), and a proposed priority in the loaded standards' notation. Challenge each field: wrong problem, wrong user, inflated scope. After presenting: *"Does this frame capture the right problem, the right users, and the right scope? Let's lock this before scenarios."*
+**Level 1 — Feature Frame**: Collect dependencies, problem statement, user personas (who has this problem — specific roles, not "users"), scope (with explicit out-of-scope items), boundary conditions, assumptions (what the team proceeds with as true without full validation), technical constraints (fixed external interfaces, existing contracts that cannot change, hard platform limits — or none; a contract the user gave as fixed — an interface, signature, schema, payload, or set of error codes — is a pinned contract, copied verbatim per `references/output-templates.md`; name each pinned contract in the frame, so confirming the frame confirms it as pinned; unclear whether a contract is fixed or only an example → ask), and a proposed priority in the loaded standards' notation. Challenge each field: wrong problem, wrong user, inflated scope. After presenting: *"Does this frame capture the right problem, the right users, and the right scope? Let's lock this before scenarios."*
 
 **STOP:** Do not begin scenarios until the frame is confirmed.
 

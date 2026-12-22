@@ -11,9 +11,9 @@ It orchestrates the refiners; it never reimplements their interviews. Versioning
 
 ## Required Skills
 
-Read, apply:
+Load and apply. **STOP: before Step 1, load knowledge-priming — invoke it as a skill, or read `../knowledge-priming/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.**
 
-1. `framework:knowledge-priming` -- Load project context. Understand what the project is and how the code has drifted from the current standards (always).
+1. `framework:knowledge-priming` -- Load project context. Understand what the project is and how the code has drifted from the current standards. (always)
 
 ## What This Does (and does not)
 

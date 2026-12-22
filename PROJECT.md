@@ -37,6 +37,7 @@ agents/
 └── verifier.md                               # Claude Code subagent: runs .lattice/verification.yaml stages, returns a JSON verdict
 scripts/
 └── run-verification.sh                       # Deterministic verification runner — host-independent, the portable core
+CHANGELOG.md                                   # Per-release changes, breaking changes and upgrade notes; add an entry with every version bump
 .claude-plugin/, .cursor-plugin/, .codex-plugin/, .grok-plugin/, .kimi-plugin/
                                                # Thin per-host manifests only (plugin.json + marketplace.json).
                                                # None contain their own copy of skills — every one points at the
@@ -100,6 +101,7 @@ The Anthropic plugin directory (claude.ai) accepts only Markdown, text, JSON, YA
 ### Molecules (source/molecules/)
 
 - Compose atoms via "Required Skills" section listing framework:{atom-name}
+- Required Skills opens with the loading line, the same in every molecule: `Load and apply. **STOP: before Step 1, load the {N} skills marked (always) below — {names} — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.**` Then one sentence on when conditional skills load ("Load a conditional skill the same way when its condition first applies, at the steps its line names."). Name every (always) atom in the line; a molecule with one atom says "load knowledge-priming". An agent loads only the invoked skill's body, never the atoms it lists, so a molecule without this line runs without its atoms. In workflow steps, write "apply the loaded `framework:x`" — never "load", "trigger" or "apply inline" again.
 - Numbered workflow steps; never inline atom content — reference and apply atoms
 - Canonical example: source/molecules/code-forge/SKILL.md
 - Workflow molecules (all except `lattice-init`, `refiners-update`) carry `<!-- include: additional-instructions -->` on its own line directly before `## Workflow`. `tools/install.sh` expands it from `source/shared/additional-instructions.md`, with `__SKILL_KEY__` replaced by the folder name in snake_case. The section reads `additional_instructions.{molecule_key}` from config: user lines with highest priority over everything, gates included, shown verbatim at session start, no runtime policing. Never write the section inline — edit the snippet. Placement guidance (vs `AGENTS.md`/`CLAUDE.md` vs standards) lives in docs/configuration.md.

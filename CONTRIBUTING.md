@@ -177,14 +177,14 @@ Molecules orchestrate atoms into multi-step workflows. The canonical example is 
 ```markdown
 ## Required Skills
 
-Read, apply:
+Load and apply. **STOP: before Step 1, load the two skills marked (always) below — knowledge-priming, clean-code — invoke each as a skill, or read `../<skill-name>/SKILL.md` where skills cannot be invoked. Knowing a skill's name from the skill list, or its rules from memory, is not loading it.** Load a conditional skill the same way when its condition first applies, at the steps its line names.
 
 1. `framework:knowledge-priming` -- reason this atom is needed (always)
 2. `framework:clean-code` -- reason (always)
 3. `framework:domain-driven-design` -- reason (conditional: domain layer only)
 ```
 
-The prefix is `framework:` — not `lattice:`. List every atom the molecule composes, with a brief note on when it applies (always vs conditional). The molecule references and applies atoms — it never copies or duplicates atom content.
+Keep the loading line word for word and name every (always) atom in it: an agent loads only the skill that was invoked, never the atoms it lists. The prefix is `framework:` — not `lattice:`. List every atom the molecule composes, with a brief note on when it applies (always vs conditional). The molecule references and applies atoms — it never copies or duplicates atom content.
 
 **Workflow steps** — numbered, clear, reference atoms by name:
 

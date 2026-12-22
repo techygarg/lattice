@@ -57,7 +57,8 @@ These two pieces form the **detection layer** — each atom knows its own gray a
 What happens when a user invokes `/code-forge`:
 
 ```
-Step 1: AI reads code-forge → loads all referenced atoms into context
+Step 1: AI reads code-forge → loads each required atom (invokes it as a skill)
+        before starting — listing an atom does not load it
 
 Step 2: AI holds ALL instructions in one context window
         ┌─────────────────────────────────────────────┐
